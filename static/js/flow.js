@@ -3,6 +3,16 @@
  * Gerencia Inscrição Oficial, Duelo de Brindes e Duelo de Palestras por Engenharia.
  */
 
+// Prefixo base para suportar subcaminhos (ex: /pesquisa)
+const BASE_PATH = (window.APP_BASE_PATH || '').replace(/\/$/, '');
+function resolveAssetUrl(url) {
+  if (!url) return '';
+  if (url.startsWith('/') && BASE_PATH && !url.startsWith(BASE_PATH + '/')) {
+    return BASE_PATH + url;
+  }
+  return url;
+}
+
 // Estado Global da Aplicação
 const Estado = {
   uid: '',
@@ -375,7 +385,7 @@ async function enviarInscricao(e) {
   };
 
   try {
-    const res = await fetch('/api/inscricao', {
+    const res = await fetch(`${BASE_PATH}/api/inscricao`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -410,7 +420,7 @@ async function enviarInscricao(e) {
 async function verificarCadastroExistente() {
   if (!Estado.uid) return;
   try {
-    const res = await fetch(`/api/inscricao/${encodeURIComponent(Estado.uid)}`);
+    const res = await fetch(`${BASE_PATH}/api/inscricao/${encodeURIComponent(Estado.uid)}`);
     const data = await res.json();
     if (data.status === 'ok' && data.encontrado && data.inscrito) {
       Estado.nome = data.inscrito.nome;
@@ -436,7 +446,7 @@ async function carregarProximoDueloBrinde() {
   if (container) container.style.opacity = '0.6';
 
   try {
-    const url = `/api/proximo-par?uid=${encodeURIComponent(Estado.uid)}&canal=${encodeURIComponent(Estado.iniciativa)}&categoria=brinde`;
+    const url = `${BASE_PATH}/api/proximo-par?uid=${encodeURIComponent(Estado.uid)}&canal=${encodeURIComponent(Estado.iniciativa)}&categoria=brinde`;
     const res = await fetch(url);
     const data = await res.json();
 
@@ -462,15 +472,17 @@ function renderizarCardsDuelo(itemA, itemB, containerId, categoria) {
   const btnTexto = categoria === 'brinde' ? 'Escolher este brinde ✨' : 'Escolher este tema ✨';
   const photoClass = categoria === 'brinde' ? 'card-photo card-photo-brinde' : 'card-photo';
   const imgFallback = categoria === 'brinde'
-    ? '/static/img/brindes/ITM_01.jpg'
+    ? resolveAssetUrl('/static/img/brindes/ITM_01.jpg')
     : 'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=800&auto=format&fit=crop&q=80';
+  const imgA = resolveAssetUrl(itemA.imagem_url);
+  const imgB = resolveAssetUrl(itemB.imagem_url);
 
   container.innerHTML = `
     <!-- Card Esquerda (Opção A) -->
     <div class="duel-card" id="card-${itemA.id}" onclick="votarDuelo('${itemA.id}', '${categoria}')">
       <div class="card-kbd-badge">[1] ou [←]</div>
       <div class="card-photo-wrapper">
-        <img src="${escaparHtml(itemA.imagem_url)}" alt="${escaparHtml(itemA.nome)}" class="${photoClass}" loading="lazy" onerror="this.onerror=null; this.src='${imgFallback}'">
+        <img src="${escaparHtml(imgA)}" alt="${escaparHtml(itemA.nome)}" class="${photoClass}" loading="lazy" onerror="this.onerror=null; this.src='${imgFallback}'">
       </div>
       <div class="card-content">
         <h3 class="card-title">${escaparHtml(itemA.nome)}</h3>
@@ -487,7 +499,7 @@ function renderizarCardsDuelo(itemA, itemB, containerId, categoria) {
     <div class="duel-card" id="card-${itemB.id}" onclick="votarDuelo('${itemB.id}', '${categoria}')">
       <div class="card-kbd-badge">[2] ou [→]</div>
       <div class="card-photo-wrapper">
-        <img src="${escaparHtml(itemB.imagem_url)}" alt="${escaparHtml(itemB.nome)}" class="${photoClass}" loading="lazy" onerror="this.onerror=null; this.src='${imgFallback}'">
+        <img src="${escaparHtml(imgB)}" alt="${escaparHtml(itemB.nome)}" class="${photoClass}" loading="lazy" onerror="this.onerror=null; this.src='${imgFallback}'">
       </div>
       <div class="card-content">
         <h3 class="card-title">${escaparHtml(itemB.nome)}</h3>
@@ -522,7 +534,7 @@ async function votarDuelo(vencedorId, categoria) {
       vencedor_id: vencedorId
     };
 
-    const res = await fetch('/api/voto', {
+    const res = await fetch(`${BASE_PATH}/api/voto`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -583,7 +595,7 @@ async function carregarProximoDueloPalestra() {
 
   try {
     const cursoParam = encodeURIComponent(Estado.curso || 'todos');
-    const url = `/api/proximo-par?uid=${encodeURIComponent(Estado.uid)}&canal=${encodeURIComponent(Estado.iniciativa)}&categoria=palestra&curso=${cursoParam}`;
+    const url = `${BASE_PATH}/api/proximo-par?uid=${encodeURIComponent(Estado.uid)}&canal=${encodeURIComponent(Estado.iniciativa)}&categoria=palestra&curso=${cursoParam}`;
     const res = await fetch(url);
     const data = await res.json();
 

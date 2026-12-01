@@ -7,15 +7,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/style.css?v=3.6">
-  <link rel="icon" href="/static/img/logo_mec_simbolo.png" type="image/png">
+  <link rel="stylesheet" href="{{ base_path }}/static/css/style.css?v=3.7">
+  <link rel="icon" href="{{ base_path }}/static/img/logo_mec_simbolo.png" type="image/png">
+  <script>window.APP_BASE_PATH = "{{ base_path }}";</script>
 </head>
 <body>
   <!-- Barra de Navegação -->
   <header class="navbar">
     <div class="container nav-container">
-      <a href="/" class="brand-wrapper" title="Mercado em Conexão - Feira de Carreiras UFMG">
-        <img src="/static/img/logo_mec_oficial.png?v=3.5" alt="Mercado em Conexão" class="brand-logo-img" onerror="this.onerror=null; this.src='/static/img/logo-mec-horizontal-cropped.svg'">
+      <a href="{{ base_path }}/" class="brand-wrapper" title="Mercado em Conexão - Feira de Carreiras UFMG">
+        <img src="{{ base_path }}/static/img/logo_mec_oficial.png?v=3.5" alt="Mercado em Conexão" class="brand-logo-img" onerror="this.onerror=null; this.src='{{ base_path }}/static/img/logo-mec-horizontal-cropped.svg'">
         <span class="brand-tag">UFMG</span>
       </a>
 
@@ -24,17 +25,17 @@
       <nav>
         <ul class="nav-links">
           <li>
-            <a href="/" class="nav-link {% if request.url.path == '/' %}active{% endif %}">
+            <a href="{{ base_path }}/" class="nav-link {% if request.url.path == '/' %}active{% endif %}">
               <span>⚔️</span> Arena
             </a>
           </li>
           <li>
-            <a href="/ranking" class="nav-link {% if request.url.path == '/ranking' %}active{% endif %}">
+            <a href="{{ base_path }}/ranking" class="nav-link {% if request.url.path == '/ranking' %}active{% endif %}">
               <span>🏆</span> Rankings Elo
             </a>
           </li>
           <li>
-            <a href="/admin" class="nav-link {% if request.url.path == '/admin' %}active{% endif %}">
+            <a href="{{ base_path }}/admin" class="nav-link {% if request.url.path == '/admin' %}active{% endif %}">
               <span>📊</span> Painel Admin & Leads
             </a>
           </li>
@@ -45,15 +46,15 @@
       <div class="nav-actions">
         {% if is_admin %}
         <!-- Ações do Administrador -->
-        <a href="/api/exportar" class="btn btn-accent btn-sm" download title="Exportar dados completos para planilha Excel (.xlsx)">
+        <a href="{{ base_path }}/api/exportar" class="btn btn-accent btn-sm" download title="Exportar dados completos para planilha Excel (.xlsx)">
           <span>📥</span> <span>Exportar Excel</span>
         </a>
-        <a href="/logout" class="btn btn-outline btn-sm" title="Sair do modo administrador">
+        <a href="{{ base_path }}/logout" class="btn btn-outline btn-sm" title="Sair do modo administrador">
           <span>🚪</span> Sair
         </a>
         {% else %}
         <!-- Link discreto para o Administrador acessar -->
-        <a href="/login" class="btn btn-outline btn-sm" title="Acesso restrito à comissão organizadora">
+        <a href="{{ base_path }}/login" class="btn btn-outline btn-sm" title="Acesso restrito à comissão organizadora">
           <span>🔒</span> Área da Gestão
         </a>
         {% endif %}
@@ -86,7 +87,7 @@
       </div>
       <div>
         {% if not is_admin %}
-        <a href="/login" style="color: var(--slate-400); text-decoration: none; font-size: 0.8rem;">
+        <a href="{{ base_path }}/login" style="color: var(--slate-400); text-decoration: none; font-size: 0.8rem;">
           🔒 Painel Administrativo
         </a>
         {% else %}

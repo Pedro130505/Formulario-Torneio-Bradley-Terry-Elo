@@ -47,15 +47,19 @@ os.makedirs(os.path.join(STATIC_DIR, "css"), exist_ok=True)
 os.makedirs(os.path.join(STATIC_DIR, "js"), exist_ok=True)
 os.makedirs(os.path.join(STATIC_DIR, "img"), exist_ok=True)
 
+BASE_PATH = os.environ.get("APP_BASE_PATH", "").rstrip("/")
+
 app = FastAPI(
     title="Mercado em Conexão - Gamificação & Torneio Elo",
     description="Sistema integrado de cadastro de estudantes, duelos pareados Bradley-Terry para brindes e palestras por engenharia",
-    version="3.0.0"
+    version="3.0.0",
+    root_path=BASE_PATH
 )
 
 # Monta arquivos estáticos e templates Jinja2
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 templates = Jinja2Templates(directory=TEMPLATES_DIR)
+templates.env.globals["base_path"] = BASE_PATH
 
 ADMIN_COOKIE_NAME = "torneio_admin_session"
 
@@ -289,7 +293,7 @@ async def api_registrar_voto(voto: VotoRequest):
 async def page_login(request: Request, error: str = ""):
     """Tela de login com senha para a área administrativa."""
     if is_admin_authenticated(request):
-        return RedirectResponse(url="/admin", status_code=303)
+        return RedirectResponse(url=f"{BASE_PATH}/admin", status_code=303)
     return templates.TemplateResponse(
         request=request,
         name="login.html",
@@ -304,8 +308,8 @@ async def do_login(request: Request, usuario: str = Form(...), senha: str = Form
     current_pass = get_admin_password()
     if usuario.strip().lower() == current_user.strip().lower() and senha.strip() == current_pass.strip():
         token = _build_admin_token(current_user, current_pass)
-        response = RedirectResponse(url="/admin", status_code=303)
-        response.set_cookie(key=ADMIN_COOKIE_NAME, value=token, max_age=86400 * 7, httponly=True)
+        response = RedirectResponse(url=f"{BASE_PATH}/admin", status_code=303)
+        response.set_cookie(key=ADMIN_COOKIE_NAME, value=token, max_age=86400 * 7, httponly=True, path=BASE_PATH or "/")
         return response
     return templates.TemplateResponse(
         request=request,
@@ -317,8 +321,8 @@ async def do_login(request: Request, usuario: str = Form(...), senha: str = Form
 @app.get("/logout")
 async def do_logout():
     """Encerra a sessão do administrador."""
-    response = RedirectResponse(url="/", status_code=303)
-    response.delete_cookie(key=ADMIN_COOKIE_NAME)
+    response = RedirectResponse(url=f"{BASE_PATH}/", status_code=303)
+    response.delete_cookie(key=ADMIN_COOKIE_NAME, path=BASE_PATH or "/")
     return response
 
 
@@ -330,7 +334,7 @@ async def do_logout():
 async def page_admin(request: Request):
     """Painel de Gestão protegido por senha com KPIs, inscrições, ranking e auditoria."""
     if not is_admin_authenticated(request):
-        return RedirectResponse(url="/login", status_code=303)
+        return RedirectResponse(url=f"{BASE_PATH}/login", status_code=303)
 
     stats = get_stats()
     leaderboard_brindes = get_enriched_leaderboard(categoria="brinde")
@@ -367,7 +371,7 @@ async def page_admin(request: Request):
 async def page_ranking(request: Request):
     """Visualização detalhada dos rankings de Brindes e Palestras com pódio (exclusivo para admin)."""
     if not is_admin_authenticated(request):
-        return RedirectResponse(url="/login", status_code=303)
+        return RedirectResponse(url=f"{BASE_PATH}/login", status_code=303)
 
     leaderboard_brindes = get_enriched_leaderboard(categoria="brinde")
     leaderboard_palestras = get_enriched_leaderboard(categoria="palestra")
@@ -441,7 +445,7 @@ async def api_alterar_senha(request: Request, payload: dict):
 
     token = _build_admin_token(novo_usuario, final_pass)
     response = JSONResponse({"status": "ok", "mensagem": "Credenciais administrativas atualizadas com sucesso!"})
-    response.set_cookie(key=ADMIN_COOKIE_NAME, value=token, max_age=86400 * 7, httponly=True)
+    response.set_cookie(key=ADMIN_COOKIE_NAME, value=token, max_age=86400 * 7, httponly=True, path=BASE_PATH or "/")
     return response
 
 

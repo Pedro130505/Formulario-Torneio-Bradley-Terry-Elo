@@ -17,7 +17,7 @@
 
   <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
     <!-- Botão Principal de Exportação Excel -->
-    <a href="/api/exportar" class="btn btn-accent btn-md" download title="Baixar relatório completo em planilha (.xlsx) com múltiplas abas">
+    <a href="{{ base_path }}/api/exportar" class="btn btn-accent btn-md" download title="Baixar relatório completo em planilha (.xlsx) com múltiplas abas">
       <span>📥</span> <strong>Exportar Planilha Excel (.xlsx)</strong>
     </a>
   </div>
@@ -189,7 +189,7 @@
         <tr>
           <td style="text-align: center; font-weight: 700; color: var(--slate-400);">{{ item.posicao }}</td>
           <td style="text-align: center;">
-            <img src="{{ item.imagem_url }}" alt="{{ item.nome }}" style="width: 44px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid var(--slate-200);" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=100&fit=crop'">
+            <img src="{{ (base_path ~ item.imagem_url) if item.imagem_url.startswith('/') else item.imagem_url }}" alt="{{ item.nome }}" style="width: 44px; height: 44px; object-fit: contain; background: #fff; border-radius: 8px; border: 1px solid var(--slate-200);" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=100&fit=crop'">
           </td>
           <td><strong>{{ item.nome }}</strong></td>
           <td style="text-align: right; font-weight: 700; color: var(--primary);">{{ "%.1f"|format(item.rating_elo) }}</td>
@@ -451,7 +451,7 @@
   // Gerador de Links
   function atualizarLinkGerado() {
     const ini = document.getElementById('inputNomeIniciativa').value.trim();
-    const base = window.location.origin + '/';
+    const base = window.location.origin + (window.APP_BASE_PATH || '') + '/';
     const link = ini ? `${base}?iniciativa=${encodeURIComponent(ini)}` : base;
     document.getElementById('inputLinkGerado').value = link;
   }
@@ -471,7 +471,7 @@
 
   async function alternarStatusItem(itemId, btnEl) {
     try {
-      const res = await fetch(`/api/itens/${itemId}/status`, { method: 'PATCH' });
+      const res = await fetch(`${window.APP_BASE_PATH || ''}/api/itens/${itemId}/status`, { method: 'PATCH' });
       const data = await res.json();
       if (res.ok) {
         if (data.ativo === 1) {
@@ -504,7 +504,7 @@
     }
 
     try {
-      const res = await fetch('/api/admin/alterar-senha', {
+      const res = await fetch(`${window.APP_BASE_PATH || ''}/api/admin/alterar-senha`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ novo_usuario: usuario, nova_senha: senha })
@@ -529,7 +529,7 @@
     }
 
     try {
-      const res = await fetch('/api/admin/reset', {
+      const res = await fetch(`${window.APP_BASE_PATH || ''}/api/admin/reset`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ confirmacao: conf })
