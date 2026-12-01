@@ -119,16 +119,13 @@ async def page_principal(
         "Outros Cursos"
     ]
 
-    # Lista consolidada de 63 Projetos de Extensão, Empresas Juniores e Equipes de Competição
-    # (UFMG, CEFET-MG, UFOP, PUC, UFU — unificando formulário oficial, planilha e prints do Kanban)
+    # Lista consolidada de 50 Projetos de Extensão, Empresas Juniores e Equipes de Competição
+    # (excluindo as iniciativas que ainda estão em Prospecção)
     projetos_extensao_ufmg = [
-        "12 Bis AeroDesign - UFOP",
         "Aero Jr",
         "Apical Jr",
-        "Ascender Jr - UFOP",
         "Ativa",
         "Autobotz UFMG",
-        "Automix - UFOP",
         "Avant UFMG",
         "Baja UFMG",
         "CEFAST Aerodesign",
@@ -138,10 +135,7 @@ async def page_principal(
         "CPE Jr",
         "Cria UFMG",
         "Czar Space",
-        "Dativa Jr",
-        "Diferencial - UFOP",
         "ECOFET",
-        "EGeo",
         "Emas Jr",
         "Enactus UFMG",
         "EngeMat - CEFET-MG",
@@ -150,25 +144,20 @@ async def page_principal(
         "Farmácia Jr",
         "Fênix UFMG - Estudos Astronáuticos",
         "Finance Club",
-        "Fórmula CEFAST - CEFET",
-        "Fórmula Escola de Minas - UFOP",
         "Fórmula UFMG",
         "Hippocampus Jr",
         "Ideia Jr",
         "iJunior",
-        "Inconfidentes Baja - UFOP",
         "Indérios",
         "JusConsult Jr - UFOP",
         "LAFT UFMG",
         "LMN - Liga de Mercado e Negócios UFMG",
-        "Meios Jr",
         "Meta EJ - UFU",
         "Milhagem UFMG",
         "Minas Jr",
         "Mude Jr",
         "Mult Jr",
         "Neuro Dynamics",
-        "PET Elétrica",
         "Pi Júnior",
         "PJ",
         "Psix Consultoria Júnior (PUC)",
@@ -180,11 +169,9 @@ async def page_principal(
         "Tesla UFMG",
         "Trama Jr",
         "Transformare Jr",
-        "Trincabots CEFET",
         "Uai Sô Fly",
         "UCJ",
-        "UFMG HUB",
-        "Vet Jr"
+        "UFMG HUB"
     ]
 
     return templates.TemplateResponse(
