@@ -119,8 +119,8 @@ async def page_principal(
         "Outros Cursos"
     ]
 
-    # Lista consolidada de 50 Projetos de Extensão, Empresas Juniores e Equipes de Competição
-    # (excluindo as iniciativas que ainda estão em Prospecção)
+    # Lista consolidada de 51 Projetos de Extensão, Empresas Juniores e Equipes de Competição
+    # (excluindo as iniciativas que ainda estão em Prospecção, mantendo Inconfidentes Baja - UFOP)
     projetos_extensao_ufmg = [
         "Aero Jr",
         "Apical Jr",
@@ -148,6 +148,7 @@ async def page_principal(
         "Hippocampus Jr",
         "Ideia Jr",
         "iJunior",
+        "Inconfidentes Baja - UFOP",
         "Indérios",
         "JusConsult Jr - UFOP",
         "LAFT UFMG",
