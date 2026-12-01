@@ -460,8 +460,9 @@ function renderizarCardsDuelo(itemA, itemB, containerId, categoria) {
   if (!container) return;
 
   const btnTexto = categoria === 'brinde' ? 'Escolher este brinde ✨' : 'Escolher este tema ✨';
+  const photoClass = categoria === 'brinde' ? 'card-photo card-photo-brinde' : 'card-photo';
   const imgFallback = categoria === 'brinde'
-    ? 'https://images.unsplash.com/photo-1513151233558-d860c5398176?w=800&auto=format&fit=crop&q=80'
+    ? '/static/img/brindes/ITM_01.jpg'
     : 'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=800&auto=format&fit=crop&q=80';
 
   container.innerHTML = `
@@ -469,7 +470,7 @@ function renderizarCardsDuelo(itemA, itemB, containerId, categoria) {
     <div class="duel-card" id="card-${itemA.id}" onclick="votarDuelo('${itemA.id}', '${categoria}')">
       <div class="card-kbd-badge">[1] ou [←]</div>
       <div class="card-photo-wrapper">
-        <img src="${escaparHtml(itemA.imagem_url)}" alt="${escaparHtml(itemA.nome)}" class="card-photo" loading="lazy" onerror="this.onerror=null; this.src='${imgFallback}'">
+        <img src="${escaparHtml(itemA.imagem_url)}" alt="${escaparHtml(itemA.nome)}" class="${photoClass}" loading="lazy" onerror="this.onerror=null; this.src='${imgFallback}'">
       </div>
       <div class="card-content">
         <h3 class="card-title">${escaparHtml(itemA.nome)}</h3>
@@ -486,7 +487,7 @@ function renderizarCardsDuelo(itemA, itemB, containerId, categoria) {
     <div class="duel-card" id="card-${itemB.id}" onclick="votarDuelo('${itemB.id}', '${categoria}')">
       <div class="card-kbd-badge">[2] ou [→]</div>
       <div class="card-photo-wrapper">
-        <img src="${escaparHtml(itemB.imagem_url)}" alt="${escaparHtml(itemB.nome)}" class="card-photo" loading="lazy" onerror="this.onerror=null; this.src='${imgFallback}'">
+        <img src="${escaparHtml(itemB.imagem_url)}" alt="${escaparHtml(itemB.nome)}" class="${photoClass}" loading="lazy" onerror="this.onerror=null; this.src='${imgFallback}'">
       </div>
       <div class="card-content">
         <h3 class="card-title">${escaparHtml(itemB.nome)}</h3>

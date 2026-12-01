@@ -24,6 +24,23 @@
     {% endif %}
 
     <form method="POST" action="/login">
+      <div style="margin-bottom: 16px; text-align: left;">
+        <label for="usuario" style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--slate-700); margin-bottom: 8px;">
+          Login de Administrador
+        </label>
+        <input 
+          type="text" 
+          id="usuario" 
+          name="usuario" 
+          required 
+          placeholder="Digite seu login (ex: admin)"
+          class="form-control"
+          style="width: 100%;"
+          autocomplete="username"
+          autofocus
+        >
+      </div>
+
       <div style="margin-bottom: 20px; text-align: left;">
         <label for="senha" style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--slate-700); margin-bottom: 8px;">
           Senha de Acesso
@@ -37,7 +54,7 @@
             placeholder="Digite a senha de administrador..."
             class="form-control"
             style="width: 100%; padding-right: 40px;"
-            autofocus
+            autocomplete="current-password"
           >
           <button 
             type="button" 
@@ -56,9 +73,6 @@
     </form>
 
     <div style="margin-top: 24px; padding-top: 20px; border-top: 1px dashed var(--slate-200); display: flex; flex-direction: column; gap: 12px; font-size: 0.85rem;">
-      <span style="color: var(--slate-500);">
-        🔑 Senha padrão inicial: <code style="background: var(--slate-100); padding: 2px 6px; border-radius: 4px; font-weight: 700; color: var(--slate-800);">admin123</code>
-      </span>
       <a href="/" style="color: var(--primary); text-decoration: none; font-weight: 600;">
         ← Voltar para o Formulário e Arena
       </a>

@@ -832,9 +832,13 @@ body {
 .card-photo-wrapper {
   width: 100%;
   height: 290px;
-  background: var(--slate-100);
+  background: #ffffff;
+  border-bottom: 1px solid var(--slate-100);
   overflow: hidden;
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .card-photo {
@@ -842,6 +846,12 @@ body {
   height: 100%;
   object-fit: cover;
   transition: transform 0.4s ease;
+}
+
+.card-photo.card-photo-brinde {
+  object-fit: contain;
+  padding: 14px;
+  background: #ffffff;
 }
 
 .duel-card:hover .card-photo {

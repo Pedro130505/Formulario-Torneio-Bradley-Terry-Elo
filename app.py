@@ -25,6 +25,8 @@ from database import (
     toggle_item_status,
     reset_ratings,
     get_connection,
+    get_admin_username,
+    set_admin_username,
     get_admin_password,
     set_admin_password,
     save_inscricao,
@@ -58,13 +60,16 @@ templates = Jinja2Templates(directory=TEMPLATES_DIR)
 ADMIN_COOKIE_NAME = "torneio_admin_session"
 
 
+def _build_admin_token(usuario: str, senha: str) -> str:
+    return hashlib.sha256(f"{usuario.strip().lower()}:{senha.strip()}".encode()).hexdigest()
+
+
 def is_admin_authenticated(request: Request) -> bool:
     """Verifica se a sessão do administrador está ativa e válida via cookie seguro."""
     token = request.cookies.get(ADMIN_COOKIE_NAME)
     if not token:
         return False
-    current_pass = get_admin_password()
-    expected = hashlib.sha256(current_pass.encode()).hexdigest()
+    expected = _build_admin_token(get_admin_username(), get_admin_password())
     return token == expected
 
 
@@ -276,18 +281,19 @@ async def page_login(request: Request, error: str = ""):
 
 
 @app.post("/login")
-async def do_login(request: Request, senha: str = Form(...)):
-    """Valida a senha de administrador e cria o cookie de sessão."""
+async def do_login(request: Request, usuario: str = Form(...), senha: str = Form(...)):
+    """Valida login e senha de administrador e cria o cookie de sessão."""
+    current_user = get_admin_username()
     current_pass = get_admin_password()
-    if senha.strip() == current_pass.strip():
-        token = hashlib.sha256(current_pass.encode()).hexdigest()
+    if usuario.strip().lower() == current_user.strip().lower() and senha.strip() == current_pass.strip():
+        token = _build_admin_token(current_user, current_pass)
         response = RedirectResponse(url="/admin", status_code=303)
         response.set_cookie(key=ADMIN_COOKIE_NAME, value=token, max_age=86400 * 7, httponly=True)
         return response
     return templates.TemplateResponse(
         request=request,
         name="login.html",
-        context={"error": "Senha incorreta. Tente novamente.", "is_admin": False}
+        context={"error": "Login ou senha incorretos. Tente novamente.", "is_admin": False}
     )
 
 
@@ -334,6 +340,7 @@ async def page_admin(request: Request):
             "recent_duels": recent_duels,
             "items": items,
             "participants": participants,
+            "admin_username": get_admin_username(),
             "is_admin": True
         }
     )
@@ -397,17 +404,26 @@ async def api_toggle_status(request: Request, item_id: str):
 
 @app.post("/api/admin/alterar-senha")
 async def api_alterar_senha(request: Request, payload: dict):
-    """Altera a senha de acesso administrativo."""
+    """Altera o login e/ou a senha de acesso administrativo."""
     if not is_admin_authenticated(request):
         raise HTTPException(status_code=401, detail="Não autorizado")
 
-    nova_senha = payload.get("nova_senha", "").strip()
-    if len(nova_senha) < 3:
-        raise HTTPException(status_code=400, detail="A senha deve ter no mínimo 3 caracteres.")
+    novo_usuario = (payload.get("novo_usuario") or get_admin_username()).strip()
+    nova_senha = (payload.get("nova_senha") or "").strip()
 
-    set_admin_password(nova_senha)
-    token = hashlib.sha256(nova_senha.encode()).hexdigest()
-    response = JSONResponse({"status": "ok", "mensagem": "Senha alterada com sucesso!"})
+    if len(novo_usuario) < 3:
+        raise HTTPException(status_code=400, detail="O login deve ter no mínimo 3 caracteres.")
+
+    if nova_senha and len(nova_senha) < 4:
+        raise HTTPException(status_code=400, detail="A senha deve ter no mínimo 4 caracteres.")
+
+    set_admin_username(novo_usuario)
+    final_pass = nova_senha if nova_senha else get_admin_password()
+    if nova_senha:
+        set_admin_password(nova_senha)
+
+    token = _build_admin_token(novo_usuario, final_pass)
+    response = JSONResponse({"status": "ok", "mensagem": "Credenciais administrativas atualizadas com sucesso!"})
     response.set_cookie(key=ADMIN_COOKIE_NAME, value=token, max_age=86400 * 7, httponly=True)
     return response
 

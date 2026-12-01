@@ -112,6 +112,7 @@ def init_db(db_path: str = DB_PATH, excel_path: str = EXCEL_PATH):
                 valor TEXT
             );
         """)
+        cursor.execute("INSERT OR IGNORE INTO configuracoes (chave, valor) VALUES ('admin_username', 'admin');")
         cursor.execute("INSERT OR IGNORE INTO configuracoes (chave, valor) VALUES ('admin_password', 'admin123');")
 
         # Índices essenciais para consultas rápidas
@@ -517,6 +518,21 @@ def reset_ratings():
         conn.execute("UPDATE itens SET rating_elo = 1000.0, jogos = 0, vitorias = 0, derrotas = 0;")
         conn.execute("DELETE FROM respostas;")
         conn.execute("DELETE FROM participantes;")
+        conn.commit()
+
+
+def get_admin_username() -> str:
+    with get_connection() as conn:
+        row = conn.execute("SELECT valor FROM configuracoes WHERE chave = 'admin_username'").fetchone()
+        return row["valor"] if row else "admin"
+
+
+def set_admin_username(novo_usuario: str):
+    with get_connection() as conn:
+        conn.execute(
+            "INSERT INTO configuracoes (chave, valor) VALUES ('admin_username', ?) ON CONFLICT(chave) DO UPDATE SET valor = excluded.valor",
+            (novo_usuario,)
+        )
         conn.commit()
 
 

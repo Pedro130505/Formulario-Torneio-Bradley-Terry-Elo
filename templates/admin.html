@@ -364,19 +364,24 @@
      ========================================== -->
 <div id="tabConfig" class="tab-content">
   <div style="background: #ffffff; border-radius: 16px; border: 1px solid var(--slate-200); padding: 28px; max-width: 600px; margin: 0 auto; box-shadow: var(--shadow-sm);">
-    <h3 style="font-size: 1.3rem; color: var(--primary); margin-bottom: 8px;">🔑 Alterar Senha Administrativa</h3>
+    <h3 style="font-size: 1.3rem; color: var(--primary); margin-bottom: 8px;">🔑 Credenciais de Administrador</h3>
     <p style="color: var(--slate-500); font-size: 0.95rem; margin-bottom: 20px;">
-      Atualize a senha de acesso a esta área restrita e aos dados analíticos.
+      Atualize o login e/ou a senha de acesso a esta área restrita e aos dados analíticos.
     </p>
 
     <div class="form-group">
-      <label for="novaSenha" class="form-label">Nova Senha:</label>
+      <label for="novoUsuario" class="form-label">Login de Administrador:</label>
+      <input type="text" id="novoUsuario" class="form-control" value="{{ admin_username or 'admin' }}" placeholder="Digite o login administrativo">
+    </div>
+
+    <div class="form-group">
+      <label for="novaSenha" class="form-label">Nova Senha (deixe em branco para manter a atual):</label>
       <input type="password" id="novaSenha" class="form-control" placeholder="Digite a nova senha segura">
     </div>
 
     <div style="margin-top: 16px; text-align: right;">
       <button class="btn btn-primary" onclick="salvarNovaSenha()">
-        <span>Salvar Nova Senha</span>
+        <span>Salvar Credenciais</span>
       </button>
     </div>
 
@@ -484,10 +489,17 @@
   }
 
   async function salvarNovaSenha() {
-    const inp = document.getElementById('novaSenha');
-    const senha = inp.value.trim();
-    if (senha.length < 3) {
-      mostrarToast('A senha deve ter pelo menos 3 caracteres.', '⚠️');
+    const inpUser = document.getElementById('novoUsuario');
+    const inpPass = document.getElementById('novaSenha');
+    const usuario = (inpUser ? inpUser.value : '').trim();
+    const senha = (inpPass ? inpPass.value : '').trim();
+
+    if (usuario.length < 3) {
+      mostrarToast('O login deve ter pelo menos 3 caracteres.', '⚠️');
+      return;
+    }
+    if (senha && senha.length < 4) {
+      mostrarToast('A nova senha deve ter pelo menos 4 caracteres.', '⚠️');
       return;
     }
 
@@ -495,14 +507,14 @@
       const res = await fetch('/api/admin/alterar-senha', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nova_senha: senha })
+        body: JSON.stringify({ novo_usuario: usuario, nova_senha: senha })
       });
       const data = await res.json();
       if (res.ok) {
-        inp.value = '';
-        mostrarToast('Senha atualizada com sucesso!', '🔒');
+        if (inpPass) inpPass.value = '';
+        mostrarToast('Credenciais atualizadas com sucesso!', '🔒');
       } else {
-        mostrarToast(data.detail || 'Erro ao alterar senha', '❌');
+        mostrarToast(data.detail || 'Erro ao alterar credenciais', '❌');
       }
     } catch (e) {
       mostrarToast('Erro ao conectar ao servidor', '❌');
