@@ -52,8 +52,7 @@ BASE_PATH = (os.environ.get("BASE_PATH") or os.environ.get("APP_BASE_PATH") or "
 app = FastAPI(
     title="Mercado em Conexão - Gamificação & Torneio Elo",
     description="Sistema integrado de cadastro de estudantes, duelos pareados Bradley-Terry para brindes e palestras por engenharia",
-    version="3.0.0",
-    root_path=BASE_PATH
+    version="3.0.0"
 )
 
 # Monta arquivos estáticos e templates Jinja2
