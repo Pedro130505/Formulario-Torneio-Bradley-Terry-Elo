@@ -47,7 +47,7 @@ os.makedirs(os.path.join(STATIC_DIR, "css"), exist_ok=True)
 os.makedirs(os.path.join(STATIC_DIR, "js"), exist_ok=True)
 os.makedirs(os.path.join(STATIC_DIR, "img"), exist_ok=True)
 
-BASE_PATH = os.environ.get("APP_BASE_PATH", "").rstrip("/")
+BASE_PATH = (os.environ.get("BASE_PATH") or os.environ.get("APP_BASE_PATH") or "").rstrip("/")
 
 app = FastAPI(
     title="Mercado em Conexão - Gamificação & Torneio Elo",

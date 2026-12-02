@@ -11,7 +11,7 @@ import datetime
 import json
 from typing import List, Dict, Any, Optional, Set, Tuple
 
-DB_PATH = os.path.join(os.path.dirname(__file__), "torneio.db")
+DB_PATH = os.environ.get("DB_PATH") or os.path.join(os.path.dirname(__file__), "torneio.db")
 EXCEL_PATH = os.path.join(os.path.dirname(__file__), "Pesquisa de Brindes.xlsx")
 
 
@@ -112,8 +112,10 @@ def init_db(db_path: str = DB_PATH, excel_path: str = EXCEL_PATH):
                 valor TEXT
             );
         """)
-        cursor.execute("INSERT OR IGNORE INTO configuracoes (chave, valor) VALUES ('admin_username', 'admin');")
-        cursor.execute("INSERT OR IGNORE INTO configuracoes (chave, valor) VALUES ('admin_password', 'admin123');")
+        default_admin_user = os.environ.get("ADMIN_USERNAME", "admin")
+        default_admin_pass = os.environ.get("ADMIN_PASSWORD", "admin123")
+        cursor.execute("INSERT OR IGNORE INTO configuracoes (chave, valor) VALUES ('admin_username', ?);", (default_admin_user,))
+        cursor.execute("INSERT OR IGNORE INTO configuracoes (chave, valor) VALUES ('admin_password', ?);", (default_admin_pass,))
 
         # Índices essenciais para consultas rápidas
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_respostas_uid ON respostas(uid);")
