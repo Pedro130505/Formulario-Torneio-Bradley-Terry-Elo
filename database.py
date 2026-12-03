@@ -73,10 +73,12 @@ def init_db(db_path: str = DB_PATH, excel_path: str = EXCEL_PATH):
             );
         """)
 
-        # Migração automática: garante coluna grade_palestras em bancos já existentes
+        # Migração automática: garante colunas grade_palestras e aceita_comunicacoes em bancos já existentes
         cols_insc = [r[1] for r in cursor.execute("PRAGMA table_info(inscritos_form)").fetchall()]
         if "grade_palestras" not in cols_insc:
             cursor.execute("ALTER TABLE inscritos_form ADD COLUMN grade_palestras TEXT DEFAULT ''")
+        if "aceita_comunicacoes" not in cols_insc:
+            cursor.execute("ALTER TABLE inscritos_form ADD COLUMN aceita_comunicacoes TEXT DEFAULT 'Não'")
 
         # 3. Tabela de Histórico de Duelos / Respostas
         cursor.execute("""
@@ -95,10 +97,16 @@ def init_db(db_path: str = DB_PATH, excel_path: str = EXCEL_PATH):
                 elo_a_depois REAL,
                 elo_b_depois REAL,
                 delta_elo REAL,
+                tempo_resposta_ms INTEGER DEFAULT NULL,
                 FOREIGN KEY (item_a_id) REFERENCES itens(id) ON DELETE CASCADE,
                 FOREIGN KEY (item_b_id) REFERENCES itens(id) ON DELETE CASCADE
             );
         """)
+
+        # Migração automática: garante coluna tempo_resposta_ms em respostas
+        cols_resp = [r[1] for r in cursor.execute("PRAGMA table_info(respostas)").fetchall()]
+        if "tempo_resposta_ms" not in cols_resp:
+            cursor.execute("ALTER TABLE respostas ADD COLUMN tempo_resposta_ms INTEGER DEFAULT NULL")
 
         # 4. Tabela de Participantes
         cursor.execute("""
@@ -191,8 +199,8 @@ def save_inscricao(dados: Dict[str, Any]) -> int:
                 uid, iniciativa, nome, email, telefone, universidade, curso,
                 ano_graduacao, vagas_6meses, fatores_estagio, como_conheceu, criado_em,
                 como_soube_opcao, projeto_extensao, empresas_desejadas, temas_painel,
-                tema_outro, periodo_palestras, horario_feira
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                tema_outro, periodo_palestras, horario_feira, aceita_comunicacoes
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(uid) DO UPDATE SET
                 iniciativa = excluded.iniciativa,
                 nome = excluded.nome,
@@ -210,7 +218,8 @@ def save_inscricao(dados: Dict[str, Any]) -> int:
                 temas_painel = excluded.temas_painel,
                 tema_outro = excluded.tema_outro,
                 periodo_palestras = excluded.periodo_palestras,
-                horario_feira = excluded.horario_feira
+                horario_feira = excluded.horario_feira,
+                aceita_comunicacoes = excluded.aceita_comunicacoes
         """, (
             dados["uid"],
             dados.get("iniciativa", "Geral"),
@@ -230,7 +239,8 @@ def save_inscricao(dados: Dict[str, Any]) -> int:
             temas_str,
             dados.get("tema_outro", ""),
             dados.get("periodo_palestras", ""),
-            dados.get("horario_feira", "")
+            dados.get("horario_feira", ""),
+            dados.get("aceita_comunicacoes", "Não")
         ))
         conn.commit()
         return cursor.lastrowid
@@ -392,7 +402,8 @@ def record_match_vote(
     elo_a_depois: float,
     elo_b_depois: float,
     delta_elo: float,
-    categoria: str = "brinde"
+    categoria: str = "brinde",
+    tempo_resposta_ms: Optional[int] = None
 ) -> int:
     """Registra o duelo, atualiza os itens e o participante atomicamente."""
     now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -405,12 +416,12 @@ def record_match_vote(
             INSERT INTO respostas (
                 timestamp, uid, canal, categoria, item_a_id, item_b_id,
                 vencedor_id, perdedor_id,
-                elo_a_antes, elo_b_antes, elo_a_depois, elo_b_depois, delta_elo
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                elo_a_antes, elo_b_antes, elo_a_depois, elo_b_depois, delta_elo, tempo_resposta_ms
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             now_str, uid, canal, categoria, item_a_id, item_b_id,
             vencedor_id, perdedor_id,
-            elo_a_antes, elo_b_antes, elo_a_depois, elo_b_depois, delta_elo
+            elo_a_antes, elo_b_antes, elo_a_depois, elo_b_depois, delta_elo, tempo_resposta_ms
         ))
         match_id = cursor.lastrowid
 

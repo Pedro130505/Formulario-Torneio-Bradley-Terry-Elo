@@ -1477,3 +1477,239 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ==========================================================================
+   OPT-IN COMUNICAÇÕES MERCADO EM CONEXÃO
+   ========================================================================== */
+.optin-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--slate-200);
+  background: var(--slate-50);
+  cursor: pointer;
+  transition: var(--transition);
+  user-select: none;
+}
+
+.optin-card:hover {
+  border-color: var(--secondary);
+  background: var(--secondary-light);
+}
+
+.optin-card.selected {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.optin-card input[type="checkbox"] {
+  accent-color: var(--primary);
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.btn-submit-responsive {
+  min-width: 300px;
+}
+
+/* ==========================================================================
+   RESPONSIVIDADE MOBILE E DISPLAYS MENORES (SMARTPHONES / TABLETS)
+   ========================================================================== */
+html, body {
+  overflow-x: hidden;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 14px;
+  }
+
+  .nav-container {
+    height: 64px;
+    gap: 8px;
+  }
+
+  .brand-wrapper {
+    gap: 8px;
+  }
+
+  .brand-logo-img {
+    height: 34px;
+    max-width: 175px;
+  }
+
+  .brand-tag {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+  }
+
+  .nav-actions .btn-sm {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+
+  /* Stepper compacto no mobile */
+  .flow-stepper {
+    gap: 6px;
+    margin: 14px 0 20px 0;
+    padding: 12px 10px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .step-item {
+    font-size: 0.75rem;
+    gap: 6px;
+    flex-direction: column;
+    text-align: center;
+    flex: 1;
+    min-width: 68px;
+  }
+
+  .step-circle {
+    width: 28px;
+    height: 28px;
+    font-size: 0.8rem;
+  }
+
+  .step-divider {
+    display: none;
+  }
+
+  /* Formulário no mobile */
+  .form-card {
+    padding: 22px 16px;
+    border-radius: var(--radius-lg);
+  }
+
+  .form-header h2 {
+    font-size: 1.38rem;
+  }
+
+  .form-header p {
+    font-size: 0.88rem;
+  }
+
+  .form-grid,
+  .checkbox-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px;
+  }
+
+  .radio-pill-group {
+    flex-direction: column;
+  }
+
+  .radio-pill {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 14px;
+  }
+
+  .btn-submit-responsive,
+  #btnSalvarGrade,
+  #btnAvancarPalestras {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  /* Arena Head-to-Head otimizada para caber na tela do celular */
+  .main-content {
+    padding: 14px 0 40px 0;
+  }
+
+  .arena-header {
+    margin-bottom: 14px;
+  }
+
+  .arena-title {
+    font-size: 1.35rem;
+  }
+
+  .arena-subtitle {
+    font-size: 0.86rem;
+  }
+
+  .arena-progress-card {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+  }
+
+  .progress-bar-bg {
+    width: 100%;
+    order: 3;
+    margin: 4px 0 0 0;
+  }
+
+  .duel-wrapper {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .card-photo-wrapper {
+    height: 175px !important;
+  }
+
+  .card-content {
+    padding: 14px 16px !important;
+  }
+
+  .card-title {
+    font-size: 1.05rem !important;
+    margin-bottom: 10px !important;
+  }
+
+  .card-action-btn {
+    padding: 10px 14px !important;
+    font-size: 0.9rem !important;
+  }
+
+  .card-kbd-badge {
+    display: none !important;
+  }
+
+  .vs-badge {
+    width: 42px !important;
+    height: 42px !important;
+    font-size: 0.9rem !important;
+    margin: -4px auto !important;
+  }
+
+  .arena-actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Grade de Palestras no mobile */
+  .grade-eixo-section {
+    padding: 16px 14px;
+  }
+
+  .grade-tema-card {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .grade-tema-text {
+    font-size: 0.86rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand-logo-img {
+    height: 28px;
+    max-width: 145px;
+  }
+
+  .card-photo-wrapper {
+    height: 155px !important;
+  }
+}

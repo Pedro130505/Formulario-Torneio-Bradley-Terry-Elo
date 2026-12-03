@@ -84,7 +84,7 @@ def generate_excel_report() -> io.BytesIO:
         "Email de Contato", "Telefone / WhatsApp", "Universidade", "Curso / Engenharia",
         "Como Ficou Sabendo", "Projeto de Extensão / EJ",
         "Empresas Desejadas", "Temas de Palestra Escolhidos", "Outro Tema Sugerido",
-        "Melhor Período Palestras", "Melhor Horário Feira", "Grade de Palestras (5 escolhidas)"
+        "Melhor Período Palestras", "Melhor Horário Feira", "Aceita Comunicações?", "Grade de Palestras (5 escolhidas)"
     ]
 
     for col_idx, header in enumerate(headers_inscritos, start=1):
@@ -114,6 +114,7 @@ def generate_excel_report() -> io.BytesIO:
             (insc.get("tema_outro", ""), align_left),
             (insc.get("periodo_palestras", ""), align_center),
             (insc.get("horario_feira", ""), align_center),
+            (insc.get("aceita_comunicacoes", "Não"), align_center),
             (insc.get("grade_palestras", ""), align_left)
         ]
         for col_idx, (val, alignment) in enumerate(cells, start=1):
@@ -230,7 +231,7 @@ def generate_excel_report() -> io.BytesIO:
     headers_duelos = [
         "Duelo #", "Data / Hora", "Participante (UID)", "Iniciativa / Canal",
         "Opção A", "Opção B", "Vencedor", "Perdedor",
-        "Elo A (Antes)", "Elo B (Antes)", "Elo A (Depois)", "Elo B (Depois)", "Variação (Δ)"
+        "Elo A (Antes)", "Elo B (Antes)", "Elo A (Depois)", "Elo B (Depois)", "Variação (Δ)", "Tempo de Resposta (s)"
     ]
 
     for col_idx, header in enumerate(headers_duelos, start=1):
@@ -256,7 +257,8 @@ def generate_excel_report() -> io.BytesIO:
             (d["elo_b_antes"], align_right),
             (d["elo_a_depois"], align_right),
             (d["elo_b_depois"], align_right),
-            (d["delta_elo"], align_right)
+            (d["delta_elo"], align_right),
+            (round(d["tempo_resposta_ms"] / 1000.0, 2) if d.get("tempo_resposta_ms") is not None else "", align_right)
         ]
         for col_idx, (val, alignment) in enumerate(cells, start=1):
             c = ws_duelos_brindes.cell(row=row_idx, column=col_idx, value=val)
@@ -296,7 +298,8 @@ def generate_excel_report() -> io.BytesIO:
             (d["elo_b_antes"], align_right),
             (d["elo_a_depois"], align_right),
             (d["elo_b_depois"], align_right),
-            (d["delta_elo"], align_right)
+            (d["delta_elo"], align_right),
+            (round(d["tempo_resposta_ms"] / 1000.0, 2) if d.get("tempo_resposta_ms") is not None else "", align_right)
         ]
         for col_idx, (val, alignment) in enumerate(cells, start=1):
             c = ws_duelos_palestras.cell(row=row_idx, column=col_idx, value=val)

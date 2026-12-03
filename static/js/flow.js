@@ -26,6 +26,7 @@ const Estado = {
   votosBrindes: 0,
   votosPalestras: 0,
   gradeSelecionada: [],
+  dueloInicioMs: null,
   metaRecomendada: 5,
   somAtivo: true
 };
@@ -257,6 +258,15 @@ function aoAlternarTemaOutro(cardEl) {
   }
 }
 
+function aoAlternarOptin(cardEl) {
+  const chk = cardEl.querySelector('input[type="checkbox"]');
+  if (chk && chk.checked) {
+    cardEl.classList.add('selected');
+  } else {
+    cardEl.classList.remove('selected');
+  }
+}
+
 function atualizarCursoSelecionado() {
   const sel = document.getElementById('curso');
   if (sel) {
@@ -380,7 +390,8 @@ async function enviarInscricao(e) {
     temas_painel: chkTemas,
     tema_outro: (temaOutroInput && chkTemas.includes('Outro')) ? temaOutroInput.value.trim() : '',
     periodo_palestras: radioPeriodo ? radioPeriodo.value : '',
-    horario_feira: radioHorario ? radioHorario.value : ''
+    horario_feira: radioHorario ? radioHorario.value : '',
+    aceita_comunicacoes: (document.getElementById('aceita_comunicacoes') && document.getElementById('aceita_comunicacoes').checked) ? 'Sim' : 'Não'
   };
 
   try {
@@ -508,6 +519,9 @@ function renderizarCardsDuelo(itemA, itemB, containerId, categoria) {
       </div>
     </div>
   `;
+
+  // Inicia o cronômetro de tempo de resposta do duelo head-to-head
+  Estado.dueloInicioMs = performance.now();
 }
 
 async function votarDuelo(vencedorId, categoria) {
@@ -523,6 +537,10 @@ async function votarDuelo(vencedorId, categoria) {
   const cardSelecionado = document.getElementById(`card-${vencedorId}`);
   if (cardSelecionado) cardSelecionado.classList.add('selected');
 
+  const tempoRespostaMs = Estado.dueloInicioMs
+    ? Math.max(0, Math.round(performance.now() - Estado.dueloInicioMs))
+    : null;
+
   try {
     const payload = {
       uid: Estado.uid,
@@ -530,7 +548,8 @@ async function votarDuelo(vencedorId, categoria) {
       categoria: categoria,
       item_a_id: parAtual.itemA.id,
       item_b_id: parAtual.itemB.id,
-      vencedor_id: vencedorId
+      vencedor_id: vencedorId,
+      tempo_resposta_ms: tempoRespostaMs
     };
 
     const res = await fetch(`${BASE_PATH}/api/voto`, {

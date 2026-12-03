@@ -57,6 +57,7 @@ class VotoRequest(BaseModel):
     item_a_id: str = Field(..., min_length=1)
     item_b_id: str = Field(..., min_length=1)
     vencedor_id: str = Field(..., min_length=1)
+    tempo_resposta_ms: Optional[int] = None
 
 
 class VotoResponse(BaseModel):
@@ -88,6 +89,7 @@ class InscricaoFormRequest(BaseModel):
     tema_outro: Optional[str] = ""
     periodo_palestras: Optional[str] = ""
     horario_feira: Optional[str] = ""
+    aceita_comunicacoes: Optional[str] = "Não"
 
 
 class GradePalestrasRequest(BaseModel):

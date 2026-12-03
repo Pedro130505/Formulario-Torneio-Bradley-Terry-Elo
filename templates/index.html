@@ -271,8 +271,21 @@
       </div>
     </div>
 
-    <div style="margin-top: 36px; text-align: center;">
-      <button type="submit" id="btnSalvarInscricao" class="btn btn-accent btn-lg" style="min-width: 320px;">
+    <!-- Opt-in: Aceite para receber comunicações da Mercado em Conexão -->
+    <div class="form-group full-width" style="margin-top: 24px;">
+      <label class="optin-card selected" id="optinComunicacoesCard" onclick="aoAlternarOptin(this)">
+        <input type="checkbox" id="aceita_comunicacoes" name="aceita_comunicacoes" value="Sim" checked>
+        <div class="optin-content">
+          <strong style="color: var(--primary); font-size: 0.94rem;">📩 Aceito receber comunicações da Mercado em Conexão (UFMG)</strong>
+          <span style="display: block; font-size: 0.82rem; color: var(--slate-600); margin-top: 2px;">
+            Receba novidades da feira, abertura de inscrições, vagas de estágio/trainee e conteúdos exclusivos por e-mail e WhatsApp.
+          </span>
+        </div>
+      </label>
+    </div>
+
+    <div style="margin-top: 28px; text-align: center;">
+      <button type="submit" id="btnSalvarInscricao" class="btn btn-accent btn-lg btn-submit-responsive">
         <span>Enviar Respostas e Votar nos Brindes</span>
         <span>✨</span>
       </button>
@@ -418,5 +431,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ base_path }}/static/js/flow.js?v=3.8"></script>
+<script src="{{ base_path }}/static/js/flow.js?v=3.9"></script>
 {% endblock %}

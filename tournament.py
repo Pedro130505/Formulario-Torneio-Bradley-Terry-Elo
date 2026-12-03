@@ -199,7 +199,8 @@ def process_vote(
     item_b_id: str,
     vencedor_id: str,
     canal: str = "geral",
-    categoria: str = "brinde"
+    categoria: str = "brinde",
+    tempo_resposta_ms: Optional[int] = None
 ) -> Dict[str, Any]:
     """
     Processa a escolha do usuário, atualiza a pontuação Elo de ambos os itens e registra na auditoria.
@@ -242,7 +243,8 @@ def process_vote(
         elo_a_depois=novo_elo_a,
         elo_b_depois=novo_elo_b,
         delta_elo=delta,
-        categoria=cat_final
+        categoria=cat_final,
+        tempo_resposta_ms=tempo_resposta_ms
     )
 
     novo_elo_venc = novo_elo_a if vencedor_id == item_a_id else novo_elo_b

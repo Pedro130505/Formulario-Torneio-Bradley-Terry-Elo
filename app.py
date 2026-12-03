@@ -348,7 +348,8 @@ async def api_registrar_voto(voto: VotoRequest):
             categoria=voto.categoria or "brinde",
             item_a_id=voto.item_a_id,
             item_b_id=voto.item_b_id,
-            vencedor_id=voto.vencedor_id
+            vencedor_id=voto.vencedor_id,
+            tempo_resposta_ms=voto.tempo_resposta_ms
         )
         return resultado
     except ValueError as ve:
