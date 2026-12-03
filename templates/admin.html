@@ -288,8 +288,8 @@
           <td style="font-size: 0.88rem;">{{ d.item_b_nome }}</td>
           <td style="color: var(--success); font-weight: 700; font-size: 0.88rem;">{{ d.vencedor_nome }}</td>
           <td style="text-align: right; font-size: 0.85rem; color: var(--slate-600);">
-            {% if d.tempo_resposta_ms is not none %}
-            {{ "%.1f"|format(d.tempo_resposta_ms / 1000.0) }}s
+            {% if d.get('tempo_resposta_ms') is not none %}
+            {{ "%.1f"|format(d.get('tempo_resposta_ms') / 1000.0) }}s
             {% else %}-{% endif %}
           </td>
           <td style="text-align: right; font-weight: 600; color: var(--primary);">±{{ "%.1f"|format(d.delta_elo) }}</td>

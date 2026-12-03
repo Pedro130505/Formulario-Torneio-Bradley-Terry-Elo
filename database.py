@@ -472,7 +472,7 @@ def get_recent_duels(limit: int = 50, categoria: Optional[str] = None) -> List[D
                 r.perdedor_id, ip.nome AS perdedor_nome,
                 r.elo_a_antes, r.elo_b_antes,
                 r.elo_a_depois, r.elo_b_depois,
-                r.delta_elo
+                r.delta_elo, r.tempo_resposta_ms
             FROM respostas r
             LEFT JOIN itens ia ON r.item_a_id = ia.id
             LEFT JOIN itens ib ON r.item_b_id = ib.id
@@ -501,7 +501,7 @@ def get_all_duels(categoria: Optional[str] = None) -> List[Dict[str, Any]]:
                 r.perdedor_id, ip.nome AS perdedor_nome,
                 r.elo_a_antes, r.elo_b_antes,
                 r.elo_a_depois, r.elo_b_depois,
-                r.delta_elo
+                r.delta_elo, r.tempo_resposta_ms
             FROM respostas r
             LEFT JOIN itens ia ON r.item_a_id = ia.id
             LEFT JOIN itens ib ON r.item_b_id = ib.id
