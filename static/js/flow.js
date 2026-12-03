@@ -25,6 +25,7 @@ const Estado = {
   bloqueado: false,
   votosBrindes: 0,
   votosPalestras: 0,
+  gradeSelecionada: [],
   metaRecomendada: 5,
   somAtivo: true
 };
@@ -147,9 +148,7 @@ function setEtapa(numero) {
     carregarProximoDueloBrinde();
   } else if (numero === 3) {
     document.getElementById('etapaPalestras').style.display = 'block';
-    const badgeCurso = document.getElementById('cursoAlunoBadge');
-    if (badgeCurso) badgeCurso.textContent = Estado.curso || 'Engenharia';
-    carregarProximoDueloPalestra();
+    atualizarVisualGrade();
   } else if (numero === 4) {
     document.getElementById('etapaFinal').style.display = 'block';
     document.getElementById('finalResumoCurso').textContent = Estado.curso || 'Geral';
@@ -585,7 +584,134 @@ function avancarParaPalestras() {
 }
 
 // ==========================================
-// ETAPA 3: DUELO DE TEMAS DE PALESTRAS
+// ETAPA 3: MONTE SUA GRADE DE PALESTRAS (5 TEMAS)
+// ==========================================
+function alternarTemaGrade(cardEl) {
+  const tema = cardEl.getAttribute('data-tema');
+  if (!tema) return;
+
+  const idx = Estado.gradeSelecionada.indexOf(tema);
+  if (idx !== -1) {
+    Estado.gradeSelecionada.splice(idx, 1);
+  } else {
+    if (Estado.gradeSelecionada.length >= 5) {
+      mostrarToast('Você já escolheu 5 temas! Remova um para trocar.', '⚠️');
+      return;
+    }
+    Estado.gradeSelecionada.push(tema);
+    tocarSomVoto();
+  }
+
+  atualizarVisualGrade();
+}
+
+function removerTemaGradePorIndice(idx) {
+  if (idx >= 0 && idx < Estado.gradeSelecionada.length) {
+    Estado.gradeSelecionada.splice(idx, 1);
+    atualizarVisualGrade();
+  }
+}
+
+function atualizarVisualGrade() {
+  const selecionados = Estado.gradeSelecionada;
+  const total = selecionados.length;
+
+  // Atualiza cards dos eixos
+  document.querySelectorAll('.grade-tema-card').forEach(card => {
+    const tema = card.getAttribute('data-tema');
+    const pos = selecionados.indexOf(tema);
+    const icon = card.querySelector('.grade-check-icon');
+    if (pos !== -1) {
+      card.classList.add('selected');
+      if (icon) icon.textContent = String(pos + 1);
+    } else {
+      card.classList.remove('selected');
+      if (icon) icon.textContent = '+';
+    }
+  });
+
+  // Atualiza barra de 5 slots
+  const slotsGrid = document.getElementById('gradeSlotsGrid');
+  if (slotsGrid) {
+    let html = '';
+    for (let i = 0; i < 5; i++) {
+      if (selecionados[i]) {
+        html += `<div class="grade-slot filled" title="Clique para remover" onclick="removerTemaGradePorIndice(${i})">
+          <span class="slot-num">${i + 1}</span>
+          <span class="slot-label">${escaparHtml(selecionados[i])}</span>
+        </div>`;
+      } else {
+        html += `<div class="grade-slot empty">
+          <span class="slot-num">${i + 1}</span>
+          <span class="slot-label">Escolha o ${i + 1}º tema</span>
+        </div>`;
+      }
+    }
+    slotsGrid.innerHTML = html;
+  }
+
+  // Atualiza contador e botão
+  const badge = document.getElementById('gradeContadorBadge');
+  if (badge) {
+    badge.textContent = `${total} / 5 selecionadas`;
+    badge.className = total === 5 ? 'badge badge-success' : 'badge badge-primary';
+  }
+
+  const btn = document.getElementById('btnSalvarGrade');
+  if (btn) {
+    if (total === 5) {
+      btn.disabled = false;
+      btn.style.opacity = '1';
+      btn.className = 'btn btn-success btn-lg';
+      btn.innerHTML = '<span>Confirmar Minha Grade (5/5)</span><span>🏁</span>';
+    } else {
+      btn.disabled = true;
+      btn.style.opacity = '0.65';
+      btn.className = 'btn btn-primary btn-lg';
+      btn.innerHTML = `<span>Selecione 5 temas para concluir (${total}/5)</span><span>🏁</span>`;
+    }
+  }
+}
+
+async function salvarGradePalestras() {
+  if (Estado.gradeSelecionada.length !== 5) {
+    mostrarToast('Escolha exatamente 5 temas para montar sua grade.', '⚠️');
+    return;
+  }
+
+  const btn = document.getElementById('btnSalvarGrade');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span>Salvando sua grade...</span>';
+  }
+
+  try {
+    const res = await fetch(`${BASE_PATH}/api/grade-palestras`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        uid: Estado.uid,
+        temas: Estado.gradeSelecionada
+      })
+    });
+    const data = await res.json();
+    if (res.ok && data.status === 'ok') {
+      Estado.votosPalestras = 5;
+      mostrarToast('Grade de 5 palestras salva com sucesso!', '🎉');
+      setEtapa(4);
+    } else {
+      mostrarToast(data.detail || 'Erro ao salvar sua grade.', '❌');
+      atualizarVisualGrade();
+    }
+  } catch (err) {
+    console.error('Erro ao salvar grade de palestras:', err);
+    mostrarToast('Erro ao conectar ao servidor. Tente novamente.', '❌');
+    atualizarVisualGrade();
+  }
+}
+
+// ==========================================
+// ETAPA 3 (LEGADO): DUELO DE TEMAS DE PALESTRAS
 // Filtradas de acordo com o Curso/Engenharia
 // ==========================================
 async function carregarProximoDueloPalestra() {

@@ -90,6 +90,11 @@ class InscricaoFormRequest(BaseModel):
     horario_feira: Optional[str] = ""
 
 
+class GradePalestrasRequest(BaseModel):
+    uid: str = Field(..., min_length=1)
+    temas: List[str] = Field(..., min_length=5, max_length=5)
+
+
 class EstatisticasTorneio(BaseModel):
     total_itens: int
     itens_brindes: int

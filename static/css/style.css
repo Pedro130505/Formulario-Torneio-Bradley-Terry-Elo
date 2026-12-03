@@ -1277,3 +1277,203 @@ body {
     display: none;
   }
 }
+
+
+/* ==========================================================================
+   ETAPA 3: MONTE SUA GRADE DE PALESTRAS (5 DE 12 TEMAS POR EIXO)
+   ========================================================================== */
+.grade-summary-card {
+  background: #ffffff;
+  border: 1px solid var(--slate-200);
+  border-top: 4px solid var(--accent);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-md);
+  position: sticky;
+  top: 86px;
+  z-index: 30;
+}
+
+.grade-summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.grade-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.grade-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px dashed var(--slate-300);
+  background: var(--slate-50);
+  min-height: 54px;
+  transition: var(--transition);
+}
+
+.grade-slot.filled {
+  border-style: solid;
+  border-color: var(--primary);
+  background: var(--primary-light);
+  cursor: pointer;
+}
+
+.grade-slot.filled:hover {
+  border-color: var(--danger);
+  background: var(--danger-light);
+}
+
+.grade-slot .slot-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--slate-200);
+  color: var(--slate-600);
+  font-weight: 800;
+  font-size: 0.78rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.grade-slot.filled .slot-num {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.grade-slot .slot-label {
+  font-size: 0.76rem;
+  color: var(--slate-500);
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.grade-slot.filled .slot-label {
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+
+.grade-eixos-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.grade-eixo-section {
+  background: #ffffff;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.grade-eixo-header {
+  margin-bottom: 14px;
+}
+
+.grade-eixo-pill {
+  display: inline-block;
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 20px;
+  letter-spacing: 0.01em;
+}
+
+.grade-temas-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.grade-tema-card {
+  width: 100%;
+  text-align: left;
+  font-family: 'Lexend', sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--slate-200);
+  background: #ffffff;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.grade-tema-card:hover {
+  border-color: var(--secondary);
+  background: var(--secondary-light);
+  transform: translateY(-1px);
+}
+
+.grade-tema-card.selected {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  box-shadow: 0 3px 10px rgba(2, 76, 118, 0.12);
+}
+
+.grade-tema-check {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--slate-300);
+  background: #ffffff;
+  color: var(--slate-500);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+  transition: var(--transition);
+}
+
+.grade-tema-card.selected .grade-tema-check {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.grade-tema-text {
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--slate-800);
+  line-height: 1.4;
+}
+
+.grade-tema-card.selected .grade-tema-text {
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .grade-slots-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .grade-summary-card {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .grade-slots-grid {
+    grid-template-columns: 1fr;
+  }
+}

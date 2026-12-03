@@ -84,7 +84,7 @@ def generate_excel_report() -> io.BytesIO:
         "Email de Contato", "Telefone / WhatsApp", "Universidade", "Curso / Engenharia",
         "Como Ficou Sabendo", "Projeto de Extensão / EJ",
         "Empresas Desejadas", "Temas de Palestra Escolhidos", "Outro Tema Sugerido",
-        "Melhor Período Palestras", "Melhor Horário Feira"
+        "Melhor Período Palestras", "Melhor Horário Feira", "Grade de Palestras (5 escolhidas)"
     ]
 
     for col_idx, header in enumerate(headers_inscritos, start=1):
@@ -113,7 +113,8 @@ def generate_excel_report() -> io.BytesIO:
             (insc.get("temas_painel", ""), align_left),
             (insc.get("tema_outro", ""), align_left),
             (insc.get("periodo_palestras", ""), align_center),
-            (insc.get("horario_feira", ""), align_center)
+            (insc.get("horario_feira", ""), align_center),
+            (insc.get("grade_palestras", ""), align_left)
         ]
         for col_idx, (val, alignment) in enumerate(cells, start=1):
             c = ws_inscritos.cell(row=row_idx, column=col_idx, value=val)

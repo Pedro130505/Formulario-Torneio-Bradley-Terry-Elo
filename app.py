@@ -30,13 +30,66 @@ from database import (
     get_admin_password,
     set_admin_password,
     save_inscricao,
+    save_grade_palestras,
+    get_grade_palestras_ranking,
     get_all_inscritos,
     get_inscrito_by_uid,
     EXCEL_PATH
 )
 from tournament import get_next_matchup, process_vote, get_enriched_leaderboard
 from exporter import generate_excel_report
-from models import VotoRequest, ItemCreate, ItemUpdate, InscricaoFormRequest
+from models import VotoRequest, ItemCreate, ItemUpdate, InscricaoFormRequest, GradePalestrasRequest
+
+# Eixos e Temas Oficiais para a Etapa 3: "Monte sua Grade de Palestras" (escolha 5 de 12)
+GRADE_PALESTRAS_EIXOS = [
+    {
+        "id": "eixo1",
+        "eixo": "Eixo 1: Entrada no Mercado & Processos Seletivos",
+        "cor": "#024c76",
+        "temas": [
+            "Como transformar experiências de extensão, EJ e atlética em argumentos fortes de entrevista",
+            "Estágio em multinacional vs. startup: como escolher onde acelerar o início da carreira",
+            "Currículo e LinkedIn na era dos filtros de IA: como passar da triagem automatizada"
+        ]
+    },
+    {
+        "id": "eixo2",
+        "eixo": "Eixo 2: Dados, Inteligência Artificial & Tecnologia Aplicada",
+        "cor": "#0f766e",
+        "temas": [
+            "Como empresas reais usam IA generativa na rotina (além do básico de chat)",
+            "Do Excel ao Python e SQL: o kit mínimo de dados exigido hoje em áreas de negócios"
+        ]
+    },
+    {
+        "id": "eixo3",
+        "eixo": "Eixo 3: Negócios, Estratégia & Finanças Corporativas",
+        "cor": "#b45309",
+        "temas": [
+            "Como resolver um business case do zero: o raciocínio estruturado das consultorias",
+            "Gestão de Produto (PM): como times decidem o que construir e medir sucesso"
+        ]
+    },
+    {
+        "id": "eixo4",
+        "eixo": "Eixo 4: Operações, Indústria & Sustentabilidade (ESG)",
+        "cor": "#15803d",
+        "temas": [
+            "Cadeia de suprimentos sob pressão: logística, compras e gestão de crises globais",
+            "Transição energética e descarbonização na prática: negócios verdes além do discurso",
+            "Economia circular e inovação social: como transformar resíduos e impacto em modelo de negócio"
+        ]
+    },
+    {
+        "id": "eixo5",
+        "eixo": "Eixo 5: Habilidades Comportamentais, Liderança & Futuro do Trabalho",
+        "cor": "#6d28d9",
+        "temas": [
+            "Comunicação executiva: como apresentar ideias complexas para diretores em 5 minutos",
+            "Saúde mental, cobrança por performance e limites no início da vida corporativa"
+        ]
+    }
+]
 
 # Cria diretórios de templates e static se não existirem
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -187,6 +240,7 @@ async def page_principal(
             "uid": uid or "",
             "engenharias": engenharias_ufmg,
             "projetos_extensao": projetos_extensao_ufmg,
+            "grade_eixos": GRADE_PALESTRAS_EIXOS,
             "is_admin": admin_logged
         }
     )
@@ -225,6 +279,25 @@ async def api_salvar_inscricao(dados: InscricaoFormRequest):
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Erro ao salvar inscrição: {str(e)}")
+
+
+@app.post("/api/grade-palestras")
+async def api_salvar_grade_palestras(payload: GradePalestrasRequest):
+    """Salva os 5 temas de palestras escolhidos pelo estudante para montar sua grade."""
+    try:
+        temas_unicos = list(dict.fromkeys([t.strip() for t in payload.temas if t.strip()]))
+        if len(temas_unicos) != 5:
+            raise HTTPException(status_code=400, detail="Selecione exatamente 5 temas diferentes para montar sua grade.")
+        save_grade_palestras(payload.uid, temas_unicos)
+        return {
+            "status": "ok",
+            "mensagem": "Sua grade de 5 palestras foi salva com sucesso!",
+            "temas": temas_unicos
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Erro ao salvar grade de palestras: {str(e)}")
 
 
 @app.get("/api/inscricao/{uid}")
@@ -338,6 +411,7 @@ async def page_admin(request: Request):
     stats = get_stats()
     leaderboard_brindes = get_enriched_leaderboard(categoria="brinde")
     leaderboard_palestras = get_enriched_leaderboard(categoria="palestra")
+    grade_ranking = get_grade_palestras_ranking(GRADE_PALESTRAS_EIXOS)
     inscritos = get_all_inscritos()
     recent_duels = get_recent_duels(limit=60)
     items = get_all_items(active_only=False, order_by="categoria ASC, rating_elo DESC")
@@ -354,6 +428,7 @@ async def page_admin(request: Request):
             "stats": stats,
             "leaderboard_brindes": leaderboard_brindes,
             "leaderboard_palestras": leaderboard_palestras,
+            "grade_ranking": grade_ranking,
             "inscritos": inscritos,
             "cursos_inscritos": cursos_inscritos,
             "iniciativas_inscritos": iniciativas_inscritos,

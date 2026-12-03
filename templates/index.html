@@ -17,7 +17,7 @@
   <div class="step-divider"></div>
   <div class="step-item" id="stepIndicator3">
     <div class="step-circle">3</div>
-    <span>Temas de Palestras</span>
+    <span>Monte sua Grade</span>
   </div>
   <div class="step-divider"></div>
   <div class="step-item" id="stepIndicator4">
@@ -317,53 +317,68 @@
     </button>
     
     <button id="btnAvancarPalestras" class="btn btn-accent btn-md" onclick="avancarParaPalestras()" style="display: none;">
-      <span>Avançar para Temas de Palestras</span>
+      <span>Avançar: Monte sua Grade de Palestras</span>
       <span>➔</span>
     </button>
   </div>
 </div>
 
 <!-- ==========================================
-     ETAPA 3: ARENA DE DUELO DE PALESTRAS
-     Filtradas de acordo com a engenharia/curso do aluno
-     Cards 100% limpos: apenas foto + tema + botão
+     ETAPA 3: MONTE SUA GRADE DE PALESTRAS (ESCOLHA 5 DE 12 TEMAS)
      ========================================== -->
 <div id="etapaPalestras" style="display: none;">
   <div class="arena-header">
-    <span class="badge badge-accent" style="margin-bottom: 8px;">Etapa 3 de 3 • Temas de Palestras</span>
-    <h1 class="arena-title">Quais palestras você mais quer ver no evento?</h1>
+    <span class="badge badge-accent" style="margin-bottom: 8px;">Etapa 3 de 3 • Monte a sua Grade</span>
+    <h1 class="arena-title">Monte a sua Grade de Palestras</h1>
     <p class="arena-subtitle">
-      Temas curados especialmente para estudantes de <strong id="cursoAlunoBadge" style="color: var(--primary);">Engenharia</strong>.
+      Escolha exatamente <strong>5 temas</strong> entre os 5 eixos abaixo para montar a programação ideal que você quer ver na <strong>Mercado em Conexão</strong>.
     </p>
   </div>
 
-  <!-- Barra de Progresso da Sessão de Palestras -->
-  <div class="arena-progress-card">
-    <div style="font-size: 0.9rem; font-weight: 600; color: var(--slate-700);">
-      Duelos avaliados: <span id="votosPalestrasContador" class="badge badge-accent">0</span>
+  <!-- Painel Visual da Grade (5 Slots) -->
+  <div class="grade-summary-card">
+    <div class="grade-summary-header">
+      <div>
+        <strong style="color: var(--primary); font-size: 1rem;">📅 Sua Grade Personalizada</strong>
+        <span style="color: var(--slate-500); font-size: 0.85rem; margin-left: 8px;">Clique nos temas abaixo para adicionar ou remover</span>
+      </div>
+      <span id="gradeContadorBadge" class="badge badge-primary" style="font-size: 0.9rem; padding: 6px 14px;">0 / 5 selecionadas</span>
     </div>
-    <div class="progress-bar-bg">
-      <div id="palestrasProgressoFill" class="progress-bar-fill"></div>
-    </div>
-    <div style="font-size: 0.85rem; color: var(--slate-500);" id="metaPalestrasTexto">
-      Meta: 5 duelos
+
+    <div class="grade-slots-grid" id="gradeSlotsGrid">
+      <div class="grade-slot empty" data-slot="1"><span class="slot-num">1</span><span class="slot-label">Escolha o 1º tema</span></div>
+      <div class="grade-slot empty" data-slot="2"><span class="slot-num">2</span><span class="slot-label">Escolha o 2º tema</span></div>
+      <div class="grade-slot empty" data-slot="3"><span class="slot-num">3</span><span class="slot-label">Escolha o 3º tema</span></div>
+      <div class="grade-slot empty" data-slot="4"><span class="slot-num">4</span><span class="slot-label">Escolha o 4º tema</span></div>
+      <div class="grade-slot empty" data-slot="5"><span class="slot-num">5</span><span class="slot-label">Escolha o 5º tema</span></div>
     </div>
   </div>
 
-  <!-- Arena com os 2 Cards Limpos de Palestras -->
-  <div class="duel-wrapper" id="dueloPalestrasContainer">
-    <div style="grid-column: 1 / -1; text-align: center; padding: 60px 0;">
-      <p style="font-size: 1.1rem; color: var(--slate-500);">Carregando temas de palestras...</p>
+  <!-- Eixos e Cards de Temas -->
+  <div class="grade-eixos-wrapper">
+    {% for eixo in grade_eixos %}
+    <div class="grade-eixo-section" style="border-left: 4px solid {{ eixo.cor }};">
+      <div class="grade-eixo-header">
+        <span class="grade-eixo-pill" style="background: {{ eixo.cor }};">{{ eixo.eixo }}</span>
+      </div>
+      <div class="grade-temas-list">
+        {% for tema in eixo.temas %}
+        <button type="button" class="grade-tema-card" data-tema="{{ tema }}" onclick="alternarTemaGrade(this)">
+          <div class="grade-tema-check">
+            <span class="grade-check-icon">+</span>
+          </div>
+          <div class="grade-tema-text">{{ tema }}</div>
+        </button>
+        {% endfor %}
+      </div>
     </div>
+    {% endfor %}
   </div>
 
-  <div class="arena-actions">
-    <button class="btn btn-outline btn-sm" onclick="pularDuelo('palestra')" title="Ver outro par de temas [Espaço]">
-      <span>⏭️</span> Pular duelo (Espaço)
-    </button>
-
-    <button id="btnConcluirParticipacao" class="btn btn-success btn-md" onclick="finalizarTudo()" style="display: none;">
-      <span>Finalizar Participação</span>
+  <!-- Ação de Confirmação -->
+  <div class="arena-actions" style="margin-top: 28px; justify-content: center;">
+    <button type="button" id="btnSalvarGrade" class="btn btn-primary btn-lg" onclick="salvarGradePalestras()" disabled style="min-width: 300px; opacity: 0.65;">
+      <span>Selecione 5 temas para concluir (0/5)</span>
       <span>🏁</span>
     </button>
   </div>
@@ -403,5 +418,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ base_path }}/static/js/flow.js?v=3.7"></script>
+<script src="{{ base_path }}/static/js/flow.js?v=3.8"></script>
 {% endblock %}

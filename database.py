@@ -68,9 +68,15 @@ def init_db(db_path: str = DB_PATH, excel_path: str = EXCEL_PATH):
                 temas_painel TEXT DEFAULT '',
                 tema_outro TEXT DEFAULT '',
                 periodo_palestras TEXT DEFAULT '',
-                horario_feira TEXT DEFAULT ''
+                horario_feira TEXT DEFAULT '',
+                grade_palestras TEXT DEFAULT ''
             );
         """)
+
+        # Migração automática: garante coluna grade_palestras em bancos já existentes
+        cols_insc = [r[1] for r in cursor.execute("PRAGMA table_info(inscritos_form)").fetchall()]
+        if "grade_palestras" not in cols_insc:
+            cursor.execute("ALTER TABLE inscritos_form ADD COLUMN grade_palestras TEXT DEFAULT ''")
 
         # 3. Tabela de Histórico de Duelos / Respostas
         cursor.execute("""
@@ -235,6 +241,64 @@ def get_inscrito_by_uid(uid: str) -> Optional[Dict[str, Any]]:
     with get_connection() as conn:
         row = conn.execute("SELECT * FROM inscritos_form WHERE uid = ?", (uid,)).fetchone()
         return dict(row) if row else None
+
+
+def save_grade_palestras(uid: str, temas: List[str]) -> bool:
+    """Salva os 5 temas escolhidos pelo estudante para montar sua grade de palestras."""
+    grade_str = " | ".join(temas)
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "UPDATE inscritos_form SET grade_palestras = ? WHERE uid = ?",
+            (grade_str, uid)
+        )
+        conn.commit()
+        return cursor.rowcount > 0
+
+
+def get_grade_palestras_ranking(eixos_config: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
+    """Calcula o ranking dos temas mais escolhidos na montagem da grade de palestras."""
+    counts: Dict[str, int] = {}
+    total_respondentes = 0
+
+    with get_connection() as conn:
+        rows = conn.execute(
+            "SELECT grade_palestras FROM inscritos_form WHERE grade_palestras IS NOT NULL AND grade_palestras != ''"
+        ).fetchall()
+        for row in rows:
+            val = (row["grade_palestras"] or "").strip()
+            if not val:
+                continue
+            total_respondentes += 1
+            for tema in [t.strip() for t in val.split("|") if t.strip()]:
+                counts[tema] = counts.get(tema, 0) + 1
+
+    eixo_map: Dict[str, str] = {}
+    ordered_temas: List[str] = []
+    if eixos_config:
+        for eixo in eixos_config:
+            for t in eixo["temas"]:
+                eixo_map[t] = eixo["eixo"]
+                ordered_temas.append(t)
+
+    # Inclui todos os temas configurados (mesmo com 0 votos) + eventuais extras
+    all_temas = list(dict.fromkeys(ordered_temas + list(counts.keys())))
+    ranking = []
+    for tema in all_temas:
+        votos = counts.get(tema, 0)
+        pct = round((votos / total_respondentes) * 100, 1) if total_respondentes > 0 else 0.0
+        ranking.append({
+            "tema": tema,
+            "eixo": eixo_map.get(tema, "Geral"),
+            "votos": votos,
+            "percentual": pct,
+            "total_respondentes": total_respondentes
+        })
+
+    ranking.sort(key=lambda x: (-x["votos"], x["tema"]))
+    for idx, item in enumerate(ranking, start=1):
+        item["posicao"] = idx
+    return ranking
 
 
 def get_all_inscritos() -> List[Dict[str, Any]]:
