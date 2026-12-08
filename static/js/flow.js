@@ -46,19 +46,16 @@ function inicializarSessao() {
   }
   localStorage.setItem('mec_iniciativa', Estado.iniciativa);
 
-  // 2. UID do Usuário
-  let uidUrl = urlParams.get('uid');
-  if (!uidUrl) {
-    uidUrl = localStorage.getItem('mec_uid');
-  }
-  if (!uidUrl) {
+  // 2. UID único do Usuário (sempre gerado localmente por dispositivo, nunca compartilhado na URL)
+  let uidLocal = localStorage.getItem('mec_uid');
+  if (!uidLocal) {
     const sufixo = (window.crypto && crypto.randomUUID)
       ? crypto.randomUUID().split('-')[0]
       : Math.random().toString(36).substring(2, 10);
-    uidUrl = 'u_' + sufixo;
+    uidLocal = 'u_' + sufixo;
   }
-  Estado.uid = uidUrl;
-  localStorage.setItem('mec_uid', uidUrl);
+  Estado.uid = uidLocal;
+  localStorage.setItem('mec_uid', uidLocal);
 
   // Atualiza campos ocultos do form
   const inputUid = document.getElementById('uid');
@@ -66,10 +63,10 @@ function inicializarSessao() {
   const inputIni = document.getElementById('iniciativa');
   if (inputIni) inputIni.value = Estado.iniciativa;
 
-  // Atualiza a URL sem recarregar para garantir o link único
+  // Mantém a URL limpa (sem uid) para que o link possa ser compartilhado sem conflito
   try {
     const url = new URL(window.location.href);
-    url.searchParams.set('uid', Estado.uid);
+    url.searchParams.delete('uid');
     if (Estado.iniciativa && Estado.iniciativa !== 'Geral') {
       url.searchParams.set('iniciativa', Estado.iniciativa);
     }
@@ -98,8 +95,8 @@ function inicializarSessao() {
   // 4. Máscara de Telefone
   aplicarMascaraTelefone();
 
-  // 5. Verifica se o usuário já preencheu o formulário anteriormente
-  verificarCadastroExistente();
+  // 5. Sempre inicia na Etapa 1 (Pesquisa de Demanda) sem pular direto para brindes
+  setEtapa(1);
 }
 
 // Máscara dinâmica para Telefone (31) 99999-9999
