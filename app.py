@@ -30,6 +30,7 @@ from database import (
     get_admin_password,
     set_admin_password,
     save_inscricao,
+    check_duplicate_inscrito,
     save_grade_palestras,
     get_grade_palestras_ranking,
     get_all_inscritos,
@@ -265,6 +266,11 @@ async def api_salvar_inscricao(dados: InscricaoFormRequest):
         # Validação do limite de temas de palestra / painel (máx 3)
         if len(dados.temas_painel) > 3:
             raise HTTPException(status_code=400, detail="Selecione no máximo 3 temas de palestras ou painéis.")
+
+        # Bloqueio de resposta duplicada: mesma pessoa (e-mail ou telefone) só pode responder 1 vez
+        dup_msg = check_duplicate_inscrito(dados.email, dados.telefone)
+        if dup_msg:
+            raise HTTPException(status_code=409, detail=dup_msg)
 
         save_inscricao(dados.dict())
         return {

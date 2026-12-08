@@ -246,6 +246,30 @@ def save_inscricao(dados: Dict[str, Any]) -> int:
         return cursor.lastrowid
 
 
+def check_duplicate_inscrito(email: str, telefone: str) -> Optional[str]:
+    """Verifica se já existe resposta registrada com o mesmo e-mail ou telefone (apenas dígitos)."""
+    email_norm = (email or "").strip().lower()
+    tel_digits = "".join(ch for ch in (telefone or "") if ch.isdigit())
+
+    with get_connection() as conn:
+        if email_norm:
+            row = conn.execute(
+                "SELECT id FROM inscritos_form WHERE LOWER(TRIM(email)) = ? LIMIT 1",
+                (email_norm,)
+            ).fetchone()
+            if row:
+                return "Este e-mail já respondeu a pesquisa anteriormente. Cada pessoa pode responder apenas uma vez."
+
+        if len(tel_digits) >= 10:
+            rows = conn.execute("SELECT telefone FROM inscritos_form").fetchall()
+            for r in rows:
+                existing_digits = "".join(ch for ch in (r["telefone"] or "") if ch.isdigit())
+                if existing_digits and existing_digits == tel_digits:
+                    return "Este telefone/WhatsApp já respondeu a pesquisa anteriormente. Cada pessoa pode responder apenas uma vez."
+
+    return None
+
+
 def get_inscrito_by_uid(uid: str) -> Optional[Dict[str, Any]]:
     """Busca o cadastro do estudante pelo seu identificador único."""
     with get_connection() as conn:
