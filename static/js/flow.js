@@ -301,6 +301,12 @@ async function enviarInscricao(e) {
     }
   });
 
+  // Empresas desejadas: obrigatório (mínimo 3 caracteres)
+  if (empresasInput && empresasInput.value.trim().length < 3) {
+    empresasInput.classList.add('is-invalid');
+    valido = false;
+  }
+
   // E-mail válido
   if (emailInput && (!emailInput.value.includes('@') || !emailInput.value.includes('.'))) {
     emailInput.classList.add('is-invalid');
@@ -362,6 +368,11 @@ async function enviarInscricao(e) {
 
   if (!valido) {
     mostrarToast('Por favor, preencha os campos obrigatórios destacados.', '⚠️');
+    const primeiroInvalido = document.querySelector('.is-invalid');
+    if (primeiroInvalido) {
+      primeiroInvalido.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      primeiroInvalido.focus();
+    }
     return;
   }
 

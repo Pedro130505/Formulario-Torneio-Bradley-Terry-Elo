@@ -263,6 +263,13 @@ async def api_salvar_inscricao(dados: InscricaoFormRequest):
         if len(dados.fatores_estagio) > 3:
             raise HTTPException(status_code=400, detail="Selecione no máximo 3 fatores que mais chamam atenção.")
 
+        # Validação obrigatória do campo de empresas desejadas
+        if not dados.empresas_desejadas or len(dados.empresas_desejadas.strip()) < 3:
+            raise HTTPException(
+                status_code=400,
+                detail="Por favor, informe quais empresas ou setores você gostaria que tivessem mais presença na UFMG."
+            )
+
         # Validação do limite de temas de palestra / painel (máx 3)
         if len(dados.temas_painel) > 3:
             raise HTTPException(status_code=400, detail="Selecione no máximo 3 temas de palestras ou painéis.")
