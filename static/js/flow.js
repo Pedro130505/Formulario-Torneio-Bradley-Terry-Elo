@@ -37,14 +37,14 @@ const Estado = {
 function inicializarSessao() {
   const urlParams = new URLSearchParams(window.location.search);
   
-  // 1. Iniciativa ou Canal vindo da URL
+  // 1. Iniciativa ou Canal vindo EXCLUSIVAMENTE da URL (nunca reaproveita localStorage antigo)
   const iniUrl = urlParams.get('iniciativa') || urlParams.get('canal');
-  if (iniUrl) {
+  if (iniUrl && iniUrl.trim() && iniUrl.trim().toLowerCase() !== 'geral') {
     Estado.iniciativa = iniUrl.trim();
   } else {
-    Estado.iniciativa = localStorage.getItem('mec_iniciativa') || 'Geral';
+    Estado.iniciativa = 'Geral';
+    localStorage.removeItem('mec_iniciativa');
   }
-  localStorage.setItem('mec_iniciativa', Estado.iniciativa);
 
   // 2. UID único do Usuário (sempre gerado localmente por dispositivo, nunca compartilhado na URL)
   let uidLocal = localStorage.getItem('mec_uid');
