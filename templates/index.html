@@ -111,6 +111,47 @@
         </select>
         <div class="invalid-feedback">Selecione o período que você está cursando.</div>
       </div>
+
+      <!-- O que você busca agora? -->
+      <div class="form-group full-width">
+        <label class="form-label">O que você busca agora? <span class="required">*</span></label>
+        <div class="radio-pill-group">
+          <label class="radio-pill" onclick="selecionarRadioSimples(this, 'busca_agora', 'Estágio')">
+            <input type="radio" name="busca_agora" value="Estágio" required> Estágio
+          </label>
+          <label class="radio-pill" onclick="selecionarRadioSimples(this, 'busca_agora', 'Trainee')">
+            <input type="radio" name="busca_agora" value="Trainee"> Trainee
+          </label>
+          <label class="radio-pill" onclick="selecionarRadioSimples(this, 'busca_agora', 'Efetivo')">
+            <input type="radio" name="busca_agora" value="Efetivo"> Efetivo
+          </label>
+          <label class="radio-pill" onclick="selecionarRadioSimples(this, 'busca_agora', 'Apenas conhecer as empresas')">
+            <input type="radio" name="busca_agora" value="Apenas conhecer as empresas"> Apenas conhecer as empresas
+          </label>
+        </div>
+        <div id="buscaAgoraError" class="invalid-feedback" style="display: none; margin-top: 6px;">
+          Selecione o que você busca agora.
+        </div>
+
+        <!-- Subpergunta condicional quando escolhe "Apenas conhecer as empresas" -->
+        <div id="boxDisponibilidadeVagas" class="form-conditional-box" style="display: none; margin-top: 12px;">
+          <label class="form-label">Você se vê disponível para vagas em quanto tempo? <span class="required">*</span></label>
+          <div class="radio-pill-group" style="margin-top: 8px;">
+            <label class="radio-pill" onclick="selecionarRadioSimples(this, 'vagas_6meses', 'Em 6 meses')">
+              <input type="radio" name="vagas_6meses" value="Em 6 meses"> Em 6 meses
+            </label>
+            <label class="radio-pill" onclick="selecionarRadioSimples(this, 'vagas_6meses', 'Em 1 ano')">
+              <input type="radio" name="vagas_6meses" value="Em 1 ano"> Em 1 ano
+            </label>
+            <label class="radio-pill" onclick="selecionarRadioSimples(this, 'vagas_6meses', 'Não sei dizer')">
+              <input type="radio" name="vagas_6meses" value="Não sei dizer"> Não sei dizer
+            </label>
+          </div>
+          <div id="disponibilidadeVagasError" class="invalid-feedback" style="display: none; margin-top: 6px;">
+            Selecione quando você se vê disponível para vagas.
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- SEÇÃO 2: Origem & Divulgação -->
@@ -453,5 +494,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ base_path }}/static/js/flow.js?v=4.3"></script>
+<script src="{{ base_path }}/static/js/flow.js?v=4.4"></script>
 {% endblock %}

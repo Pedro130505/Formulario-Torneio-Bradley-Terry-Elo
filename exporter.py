@@ -81,7 +81,7 @@ def generate_excel_report() -> io.BytesIO:
 
     headers_inscritos = [
         "ID", "UID", "Data de Envio", "Iniciativa / Canal", "Nome Completo",
-        "Email de Contato", "Telefone / WhatsApp", "Universidade", "Curso / Engenharia", "Período do Aluno",
+        "Email de Contato", "Telefone / WhatsApp", "Universidade", "Curso / Engenharia", "Período do Aluno", "O que Busca Agora?", "Disponibilidade p/ Vagas",
         "Como Ficou Sabendo", "Projeto de Extensão / EJ",
         "Empresas Desejadas", "Temas de Palestra Escolhidos", "Outro Tema Sugerido",
         "Melhor Período Palestras", "Melhor Horário Feira", "Aceita Comunicações?", "Grade de Palestras (5 escolhidas)"
@@ -108,6 +108,8 @@ def generate_excel_report() -> io.BytesIO:
             (insc.get("universidade", "UFMG"), align_left),
             (insc["curso"], align_left),
             (insc.get("periodo_aluno", ""), align_center),
+            (insc.get("busca_agora", ""), align_center),
+            (insc.get("vagas_6meses", ""), align_center),
             (insc.get("como_soube_opcao", ""), align_left),
             (insc.get("projeto_extensao", ""), align_left),
             (insc.get("empresas_desejadas", ""), align_left),

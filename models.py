@@ -91,6 +91,7 @@ class InscricaoFormRequest(BaseModel):
     horario_feira: Optional[str] = ""
     aceita_comunicacoes: Optional[str] = "Não"
     periodo_aluno: Optional[str] = ""
+    busca_agora: Optional[str] = ""
 
 
 class GradePalestrasRequest(BaseModel):

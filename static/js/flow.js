@@ -204,6 +204,24 @@ function selecionarRadioSimples(cardEl, groupName, valor) {
   } else if (groupName === 'horario_feira') {
     const err = document.getElementById('horarioError');
     if (err) err.style.display = 'none';
+  } else if (groupName === 'busca_agora') {
+    const err = document.getElementById('buscaAgoraError');
+    if (err) err.style.display = 'none';
+    const boxDisp = document.getElementById('boxDisponibilidadeVagas');
+    if (boxDisp) {
+      if (valor === 'Apenas conhecer as empresas') {
+        boxDisp.style.display = 'block';
+      } else {
+        boxDisp.style.display = 'none';
+        boxDisp.querySelectorAll('input[name="vagas_6meses"]').forEach(r => r.checked = false);
+        boxDisp.querySelectorAll('.radio-pill').forEach(p => p.classList.remove('selected'));
+        const errDisp = document.getElementById('disponibilidadeVagasError');
+        if (errDisp) errDisp.style.display = 'none';
+      }
+    }
+  } else if (groupName === 'vagas_6meses') {
+    const errDisp = document.getElementById('disponibilidadeVagasError');
+    if (errDisp) errDisp.style.display = 'none';
   }
 }
 
@@ -289,6 +307,8 @@ async function enviarInscricao(e) {
 
   const radioPeriodo = document.querySelector('input[name="periodo_palestras"]:checked');
   const radioHorario = document.querySelector('input[name="horario_feira"]:checked');
+  const radioBuscaAgora = document.querySelector('input[name="busca_agora"]:checked');
+  const radioDispVagas = document.querySelector('input[name="vagas_6meses"]:checked');
 
   let valido = true;
 
@@ -318,6 +338,22 @@ async function enviarInscricao(e) {
   if (telInput && telInput.value.replace(/\D/g, '').length < 10) {
     telInput.classList.add('is-invalid');
     valido = false;
+  }
+
+  // Validação de "O que você busca agora?"
+  const errBusca = document.getElementById('buscaAgoraError');
+  const errDisp = document.getElementById('disponibilidadeVagasError');
+  if (!radioBuscaAgora) {
+    if (errBusca) errBusca.style.display = 'block';
+    valido = false;
+  } else {
+    if (errBusca) errBusca.style.display = 'none';
+    if (radioBuscaAgora.value === 'Apenas conhecer as empresas' && !radioDispVagas) {
+      if (errDisp) errDisp.style.display = 'block';
+      valido = false;
+    } else if (errDisp) {
+      errDisp.style.display = 'none';
+    }
   }
 
   // 2. Validação de como ficou sabendo
@@ -394,6 +430,8 @@ async function enviarInscricao(e) {
     universidade: 'UFMG - Universidade Federal de Minas Gerais',
     curso: cursoInput.value,
     periodo_aluno: periodoAlunoInput ? periodoAlunoInput.value : '',
+    busca_agora: radioBuscaAgora ? radioBuscaAgora.value : '',
+    vagas_6meses: (radioBuscaAgora && radioBuscaAgora.value === 'Apenas conhecer as empresas' && radioDispVagas) ? radioDispVagas.value : '',
     como_soube_opcao: radioComoSoube ? radioComoSoube.value : '',
     projeto_extensao: (selProjetoExtensao && selProjetoExtensao.value) ? selProjetoExtensao.value : '',
     empresas_desejadas: empresasInput.value.trim(),
