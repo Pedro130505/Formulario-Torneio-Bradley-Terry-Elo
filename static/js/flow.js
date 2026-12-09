@@ -278,6 +278,7 @@ async function enviarInscricao(e) {
   const emailInput = document.getElementById('email');
   const telInput = document.getElementById('telefone');
   const cursoInput = document.getElementById('curso');
+  const periodoAlunoInput = document.getElementById('periodo_aluno');
 
   const radioComoSoube = document.querySelector('input[name="como_soube_opcao"]:checked');
   const selProjetoExtensao = document.getElementById('projeto_extensao');
@@ -292,7 +293,7 @@ async function enviarInscricao(e) {
   let valido = true;
 
   // 1. Validação de dados pessoais
-  [nomeInput, emailInput, telInput, cursoInput, empresasInput].forEach(inp => {
+  [nomeInput, emailInput, telInput, cursoInput, periodoAlunoInput, empresasInput].forEach(inp => {
     if (!inp || !inp.value.trim()) {
       if (inp) inp.classList.add('is-invalid');
       valido = false;
@@ -392,6 +393,7 @@ async function enviarInscricao(e) {
     telefone: telInput.value.trim(),
     universidade: 'UFMG - Universidade Federal de Minas Gerais',
     curso: cursoInput.value,
+    periodo_aluno: periodoAlunoInput ? periodoAlunoInput.value : '',
     como_soube_opcao: radioComoSoube ? radioComoSoube.value : '',
     projeto_extensao: (selProjetoExtensao && selProjetoExtensao.value) ? selProjetoExtensao.value : '',
     empresas_desejadas: empresasInput.value.trim(),

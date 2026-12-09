@@ -79,6 +79,8 @@ def init_db(db_path: str = DB_PATH, excel_path: str = EXCEL_PATH):
             cursor.execute("ALTER TABLE inscritos_form ADD COLUMN grade_palestras TEXT DEFAULT ''")
         if "aceita_comunicacoes" not in cols_insc:
             cursor.execute("ALTER TABLE inscritos_form ADD COLUMN aceita_comunicacoes TEXT DEFAULT 'Não'")
+        if "periodo_aluno" not in cols_insc:
+            cursor.execute("ALTER TABLE inscritos_form ADD COLUMN periodo_aluno TEXT DEFAULT ''")
 
         # 3. Tabela de Histórico de Duelos / Respostas
         cursor.execute("""
@@ -199,8 +201,8 @@ def save_inscricao(dados: Dict[str, Any]) -> int:
                 uid, iniciativa, nome, email, telefone, universidade, curso,
                 ano_graduacao, vagas_6meses, fatores_estagio, como_conheceu, criado_em,
                 como_soube_opcao, projeto_extensao, empresas_desejadas, temas_painel,
-                tema_outro, periodo_palestras, horario_feira, aceita_comunicacoes
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                tema_outro, periodo_palestras, horario_feira, aceita_comunicacoes, periodo_aluno
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(uid) DO UPDATE SET
                 iniciativa = excluded.iniciativa,
                 nome = excluded.nome,
@@ -219,7 +221,8 @@ def save_inscricao(dados: Dict[str, Any]) -> int:
                 tema_outro = excluded.tema_outro,
                 periodo_palestras = excluded.periodo_palestras,
                 horario_feira = excluded.horario_feira,
-                aceita_comunicacoes = excluded.aceita_comunicacoes
+                aceita_comunicacoes = excluded.aceita_comunicacoes,
+                periodo_aluno = excluded.periodo_aluno
         """, (
             dados["uid"],
             dados.get("iniciativa", "Geral"),
@@ -240,7 +243,8 @@ def save_inscricao(dados: Dict[str, Any]) -> int:
             dados.get("tema_outro", ""),
             dados.get("periodo_palestras", ""),
             dados.get("horario_feira", ""),
-            dados.get("aceita_comunicacoes", "Não")
+            dados.get("aceita_comunicacoes", "Não"),
+            dados.get("periodo_aluno", "")
         ))
         conn.commit()
         return cursor.lastrowid

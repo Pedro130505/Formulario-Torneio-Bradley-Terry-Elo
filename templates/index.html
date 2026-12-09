@@ -79,7 +79,7 @@
       </div>
 
       <!-- Curso / Engenharia (Fiel à UFMG + Outros) -->
-      <div class="form-group full-width">
+      <div class="form-group">
         <label for="curso" class="form-label">Curso / Engenharia (UFMG) <span class="required">*</span></label>
         <select id="curso" class="form-control" required onchange="atualizarCursoSelecionado()">
           <option value="">Selecione seu curso...</option>
@@ -88,6 +88,28 @@
           {% endfor %}
         </select>
         <div class="invalid-feedback">Selecione seu curso ou engenharia.</div>
+      </div>
+
+      <!-- Período Atual do Aluno -->
+      <div class="form-group">
+        <label for="periodo_aluno" class="form-label">Qual período você está cursando? <span class="required">*</span></label>
+        <select id="periodo_aluno" class="form-control" required>
+          <option value="">Selecione seu período...</option>
+          <option value="1º período">1º período</option>
+          <option value="2º período">2º período</option>
+          <option value="3º período">3º período</option>
+          <option value="4º período">4º período</option>
+          <option value="5º período">5º período</option>
+          <option value="6º período">6º período</option>
+          <option value="7º período">7º período</option>
+          <option value="8º período">8º período</option>
+          <option value="9º período">9º período</option>
+          <option value="10º período">10º período</option>
+          <option value="11º período ou mais">11º período ou mais</option>
+          <option value="Pós-graduação / Mestrado / Doutorado">Pós-graduação / Mestrado / Doutorado</option>
+          <option value="Já formado">Já formado</option>
+        </select>
+        <div class="invalid-feedback">Selecione o período que você está cursando.</div>
       </div>
     </div>
 
@@ -431,5 +453,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ base_path }}/static/js/flow.js?v=4.2"></script>
+<script src="{{ base_path }}/static/js/flow.js?v=4.3"></script>
 {% endblock %}
