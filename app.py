@@ -173,6 +173,14 @@ async def page_principal(
         "Engenharia Mecânica",
         "Engenharia Metalúrgica",
         "Engenharia Química",
+        "Ciência da Computação",
+        "Ciência de Dados",
+        "Sistemas de Informação",
+        "Matemática",
+        "Física",
+        "Estatística",
+        "Área da Saúde",
+        "Humanas",
         "Outros Cursos"
     ]
 
