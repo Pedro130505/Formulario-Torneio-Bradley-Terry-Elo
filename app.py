@@ -180,7 +180,13 @@ async def page_principal(
         "Física",
         "Estatística",
         "Área da Saúde",
-        "Humanas",
+        "Administração",
+        "Ciências Econômicas",
+        "Ciências Contábeis",
+        "Direito",
+        "Psicologia",
+        "Comunicação Social / Relações Públicas",
+        "Ciências Sociais / Humanidades",
         "Outros Cursos"
     ]
 
